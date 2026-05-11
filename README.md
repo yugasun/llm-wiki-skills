@@ -57,10 +57,8 @@ The wiki is designed for Obsidian, VS Code, and plain text tools — no propriet
 Invoke the skill by describing what you want to do:
 
 ```text
-/build a wiki for my research notes
 /initialize a personal knowledge base in ~/wiki
 /ingest these URLs into my wiki: https://example.com/article, https://example.com/paper
-/add these notes to my wiki
 /query my wiki about transformer architectures
 /lint my wiki for broken links
 /check my wiki health

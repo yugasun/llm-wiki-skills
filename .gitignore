@@ -16,3 +16,6 @@ npm-debug.log*
 *.bak
 *.tmp
 
+.agents/
+.claude/
+skills-lock.json
