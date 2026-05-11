@@ -11,9 +11,52 @@ metadata:
 
 # LLM Wiki
 
-Build and maintain a persistent, compounding personal knowledge base as plain Markdown files. The wiki is not a chat transcript and not a disposable RAG cache: it is a curated memory layer where raw sources, synthesized pages, cross-links, contradictions, and reusable answers accumulate over time.
+Build and maintain a persistent, compounding personal knowledge base as interlinked Markdown files.
+Inspired by [Andrej Karpathy's LLM Wiki pattern](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) and the [LLM Wiki Architecture](https://yugasun.com/post/llm-wiki-architecture) paradigm.
 
-Use this skill when the user asks to create or maintain a personal wiki, ingest sources into the wiki, query accumulated knowledge, audit wiki quality, or turn research into durable notes.
+## Core Philosophy
+
+**Knowledge is compiled once and kept fresh — not re-derived from scratch on every query.**
+
+Traditional RAG scans from scratch on every question, with nothing persisting between queries. LLM Wiki's core insight: let the LLM handle all the bookkeeping (updating cross-references, keeping summaries current, marking contradictions), and humans only need to do three things: **curate sources, guide analysis, and ask good questions**.
+
+**Fundamental difference from RAG:**
+- RAG = discovering knowledge from scratch every time
+- LLM Wiki = knowledge accumulates over time, the knowledge network grows continuously
+
+## When This Skill Activates
+
+Use this skill when the user:
+- Asks to create, build, or start a wiki or knowledge base
+- Asks to ingest, add, or process a source (URL, PDF, notes, transcript)
+- Asks a question about their wiki's accumulated knowledge
+- Asks to lint, audit, or health-check their wiki
+- References their wiki, knowledge base, or notes in a research context
+
+## Architecture: Three Layers
+
+LLM Wiki is not software — it's a working paradigm. Three-layer separation achieves concern separation:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  Layer 3: Convention Layer (SCHEMA.md)                      │
+│  Tells LLM how to maintain the wiki — configured once,    │
+│  internalized by LLM for all future sessions                │
+├─────────────────────────────────────────────────────────────┤
+│  Layer 2: Persistent Knowledge Layer                       │
+│  (entities/ concepts/ synthesis/ comparisons/ queries/)    │
+│  LLM-owned and maintained — primary workspace              │
+├─────────────────────────────────────────────────────────────┤
+│  Layer 1: Raw Source Layer (raw/)                          │
+│  Immutable ground truth — LLM read-only, always retained  │
+│  for re-ingestion                                         │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**Three-layer responsibilities:**
+- **Raw Source Layer (raw/)**: Factual foundation, added by user, LLM read-only, can be re-ingested anytime
+- **Persistent Knowledge Layer**: LLM's output artifact, readable and writable, primary workspace
+- **Convention Layer (SCHEMA.md)**: LLM's working contract, configured once, continuously effective
 
 ## Operating Contract
 
@@ -364,6 +407,22 @@ The distilled conclusion.
 - What evidence could overturn the conclusion.
 ```
 
+## Lint Self-Healing Mechanism
+
+Lint is the most overlooked but most critical operation for long-term quality. Run weekly or after accumulating enough new sources. A complete Lint checks:
+
+1. **Contradiction detection**: Scan all pages with ⚠️ markers for potential contradictions between old and new content
+2. **Stale content detection**: Find claims older than 6 months, compare against latest ingested content, flag potentially outdated info
+3. **Orphan page detection**: Find pages not linked from any other page, suggest adding references
+4. **Missing concept detection**: Find concepts mentioned across multiple sources but without dedicated pages, list suggested new pages
+5. **Missing link detection**: Find places that mention an entity X but don't use `[[X]]` wikilink
+
+**Real scenario for Lint discovering contradictions:**
+
+Your wiki has a concept page about "Transformer attention mechanism computational complexity." An early 2022 paper says it's O(n²), while a recently ingested 2025 paper introduces a new linear attention variant with O(n) complexity. Lint discovers this contradiction, adds a warning to the concept page with both source citations, and suggests creating a "linear attention" sub-concept page.
+
+Lint's essence is giving the knowledge base **self-healing capability**: contradictions don't quietly accumulate, stale claims don't persist long-term, and wiki quality improves over time rather than degrading.
+
 ## Pitfalls
 
 - Skipping orientation before edits.
@@ -373,3 +432,8 @@ The distilled conclusion.
 - Filing every answer instead of only reusable synthesis.
 - Hiding contradictions by rewriting the latest view as settled fact.
 - Letting `index.md` and `log.md` drift from the filesystem.
+
+## References
+
+- [Karpathy's LLM Wiki Gist](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)
+- [LLM Wiki: Beyond RAG Persistent Knowledge Paradigm](https://yugasun.com/post/llm-wiki-architecture)

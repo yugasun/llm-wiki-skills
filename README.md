@@ -1,5 +1,7 @@
 # llm-wiki-skill
 
+[中文版](README_zh.md) | English
+
 `llm-wiki-skill` is a cross-platform skill repository for installing the `llm-wiki` skill into Claude Code, GitHub Copilot, Codex, and other AI agents that understand the `SKILL.md` format.
 
 ## Features
@@ -8,7 +10,35 @@
 - **Canonical single-source**: Skill logic maintained in one location, synced across all platform manifests
 - **Personal knowledge base**: Build a durable, compounding wiki as plain Markdown files with cross-links, source tracking, and uncertainty markers
 
+## Architecture: Three Layers
+
+LLM Wiki is not software — it's a working paradigm with three-layer separation:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  Layer 3: Convention Layer (SCHEMA.md)                     │
+│  Tells LLM how to maintain the wiki                      │
+├─────────────────────────────────────────────────────────────┤
+│  Layer 2: Persistent Knowledge Layer                      │
+│  (entities/ concepts/ synthesis/ comparisons/ queries/)     │
+│  LLM-owned and maintained — primary workspace             │
+├─────────────────────────────────────────────────────────────┤
+│  Layer 1: Raw Source Layer (raw/)                        │
+│  Immutable ground truth — LLM read-only, always retained  │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**vs. RAG**: RAG discovers knowledge from scratch every query. LLM Wiki = knowledge accumulates over time, the knowledge network grows continuously.
+
+**Wiki root resolution**: `WIKI_PATH` env > `~/.llm-wiki` > current directory with `SCHEMA.md`+`index.md`+`log.md` > `~/wiki`
+
 ## Quick Install
+
+### Install by chatting with your agent:
+
+```text
+install skill https://github.com/yugasun/llm-wiki-skills
+```
 
 ### Claude Code
 
@@ -85,6 +115,11 @@ Verify layout integrity:
 ```bash
 ./scripts/verify-skill-layout.sh
 ```
+
+## References
+
+- [Karpathy's LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)
+- [LLM Wiki Architecture](https://yugasun.com/post/llm-wiki-architecture)
 
 ## License
 
