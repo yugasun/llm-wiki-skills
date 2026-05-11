@@ -6,7 +6,7 @@
 
 - **Multi-platform support**: Works with Claude Code, GitHub Copilot, Codex, and other SKILL.md-compatible agents
 - **Canonical single-source**: Skill logic maintained in one location, synced across all platform manifests
-- **Wiki integration**: Enables knowledge base management including spaces, members, and document nodes
+- **Personal knowledge base**: Build a durable, compounding wiki as plain Markdown files with cross-links, source tracking, and uncertainty markers
 
 ## Quick Install
 
@@ -38,19 +38,36 @@ llm-wiki-skill/
     └── verify-skill-layout.sh # Validate layout integrity
 ```
 
-## Available Commands
+## What You Can Do
 
-Once installed, the skill provides wiki management commands:
+Once installed, the skill enables these workflows:
 
-| Command | Description |
-|---------|-------------|
-| `wiki +create` | Create a new wiki space |
-| `wiki +fetch` | Fetch wiki content |
-| `wiki +update` | Update wiki documents |
-| `wiki +members` | Manage space members |
-| `wiki +nodes` | Manage node hierarchy |
+| Task | Description |
+|------|-------------|
+| **Initialize** | Bootstrap a new Markdown wiki with `SCHEMA.md`, `index.md`, `log.md`, and directory structure |
+| **Ingest** | Capture sources (URLs, PDFs, notes, transcripts) into `raw/` and synthesize into linked pages |
+| **Query** | Search and compile answers from accumulated wiki pages |
+| **Lint** | Audit for broken links, orphan pages, missing frontmatter, and stale content |
+| **Orient** | Read schema, index, and recent log before any wiki operation |
 
-Run `help` within any command for detailed usage.
+The wiki is designed for Obsidian, VS Code, and plain text tools — no proprietary format lock-in.
+
+## Usage
+
+Invoke the skill by describing what you want to do:
+
+```text
+/build a wiki for my research notes
+/initialize a personal knowledge base in ~/wiki
+/ingest these URLs into my wiki: https://example.com/article, https://example.com/paper
+/add these notes to my wiki
+/query my wiki about transformer architectures
+/lint my wiki for broken links
+/check my wiki health
+/what's in my wiki about [topic]
+```
+
+The skill will automatically resolve your wiki root (defaults to `~/wiki` if not set).
 
 ## Prerequisites
 
@@ -70,3 +87,7 @@ Verify layout integrity:
 ```bash
 ./scripts/verify-skill-layout.sh
 ```
+
+## License
+
+MIT License - see [LICENSE](LICENSE) for details.
