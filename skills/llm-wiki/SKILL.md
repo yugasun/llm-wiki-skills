@@ -17,7 +17,7 @@ Use this skill when the user asks to create or maintain a personal wiki, ingest 
 
 ## Operating Contract
 
-- Wiki root resolution order: explicit user path > `WIKI_PATH` > remembered path in `~/.llm-wiki-path` > current working directory when it already contains `SCHEMA.md`, `index.md`, and `log.md` > `~/wiki`.
+- Wiki root resolution order: explicit user path > `WIKI_PATH` env var > remembered path in `~/.llm-wiki` > current working directory (when it already contains `SCHEMA.md`, `index.md`, and `log.md`) > `~/wiki`.
 - The wiki must remain readable in Obsidian, VS Code, and plain text tools.
 - Raw sources are immutable after capture. Fix interpretation in synthesized pages, not in `raw/`.
 - Every durable wiki action updates both navigation (`index.md`) and history (`log.md`).
@@ -56,7 +56,7 @@ Before any ingest, query, lint, or edit workflow, resolve the wiki root in this 
 
 1. If the user explicitly names a path, use that path.
 2. Else if `WIKI_PATH` is set, use it.
-3. Else if `~/.llm-wiki-path` exists, use the path stored there.
+3. Else if `~/.llm-wiki` exists, use the path stored there.
 4. Else if the current working directory already contains `SCHEMA.md`, `index.md`, and `log.md`, treat the current working directory as the wiki root.
 5. Else use `~/wiki`.
 
@@ -65,8 +65,8 @@ Shell pattern for steps 2-5:
 ```bash
 if [ -n "${WIKI_PATH:-}" ]; then
   WIKI="$WIKI_PATH"
-elif [ -f "$HOME/.llm-wiki-path" ]; then
-  WIKI="$(cat "$HOME/.llm-wiki-path")"
+elif [ -f "$HOME/.llm-wiki" ]; then
+  WIKI="$(cat "$HOME/.llm-wiki")"
 elif [ -f "SCHEMA.md" ] && [ -f "index.md" ] && [ -f "log.md" ]; then
   WIKI="$PWD"
 else
@@ -91,7 +91,7 @@ This prevents duplicate pages, broken conventions, and repeated work.
 Useful shell patterns:
 
 ```bash
-rg -n "keyword|related term" "$WIKI" -g '*.md'
+rg -n 'keyword|related term' "$WIKI" -g '*.md'
 find "$WIKI" -maxdepth 3 -name '*.md' | sort
 tail -80 "$WIKI/log.md"
 ```
@@ -104,7 +104,7 @@ When creating a new wiki:
 2. If that root already contains `SCHEMA.md`, `index.md`, and `log.md`, treat it as already initialized; do not reinitialize unless the user explicitly asks.
 3. If the target directory exists but is non-empty and does not already look like a wiki, stop and ask before modifying it.
 4. Determine the domain. If the user has not specified one, use a broad personal knowledge base domain and note that it is easy to refine later.
-5. Run the bootstrap helper:
+5. Run the bootstrap helper (`SKILL_DIR` is injected by the agent runtime and points to the skill's directory):
 
    ```bash
    bash "${SKILL_DIR}/scripts/init-wiki.sh" "$WIKI" "$DOMAIN"
@@ -113,7 +113,7 @@ When creating a new wiki:
 6. Remember the chosen root for future sessions:
 
    ```bash
-   printf '%s\n' "$WIKI" > "$HOME/.llm-wiki-path"
+   printf '%s\n' "$WIKI" > "$HOME/.llm-wiki"
    ```
 
 7. Report the created files and suggest the first high-value sources to ingest.
