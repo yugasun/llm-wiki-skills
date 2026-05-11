@@ -1,8 +1,8 @@
-# llm-wiki-skill
+# llm-wiki-skills
 
 [English](README.md) | 中文版
 
-`llm-wiki-skill` 是一个跨平台的 skill 仓库，用于将 `llm-wiki` skill 安装到 Claude Code、GitHub Copilot、Codex 等支持 `SKILL.md` 格式的 AI Agent 中。
+`llm-wiki-skills` 是一个跨平台的 skill 仓库，用于将 `llm-wiki` skill 安装到 Claude Code、GitHub Copilot、Codex 等支持 `SKILL.md` 格式的 AI Agent 中。
 
 ## 功能特性
 
@@ -56,7 +56,7 @@ npx skills install yugasun/llm-wiki-skills llm-wiki
 ## 仓库结构
 
 ```
-llm-wiki-skill/
+llm-wiki-skills/
 ├── skills/llm-wiki/           # 规范 skill 源码
 │   ├── SKILL.md               # 主 skill 定义
 │   └── scripts/               # 辅助脚本

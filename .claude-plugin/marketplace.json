@@ -1,6 +1,6 @@
 {
-  "name": "llm-wiki-skill",
-  "id": "llm-wiki-skill",
+  "name": "llm-wiki-skills",
+  "id": "llm-wiki-skills",
   "owner": {
     "name": "yugasun"
   },
@@ -10,7 +10,7 @@
   },
   "plugins": [
     {
-      "name": "llm-wiki-skill",
+      "name": "llm-wiki-skills",
       "source": "./",
       "description": "Initialize, ingest, query, lint, and maintain a durable Markdown wiki as an agent skill",
       "version": "1.0.0",

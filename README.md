@@ -1,8 +1,8 @@
-# llm-wiki-skill
+# llm-wiki-skills
 
 [中文版](README_zh.md) | English
 
-`llm-wiki-skill` is a cross-platform skill repository for installing the `llm-wiki` skill into Claude Code, GitHub Copilot, Codex, and other AI agents that understand the `SKILL.md` format.
+`llm-wiki-skills` is a cross-platform skill repository for installing the `llm-wiki` skill into Claude Code, GitHub Copilot, Codex, and other AI agents that understand the `SKILL.md` format.
 
 ## Features
 
@@ -56,7 +56,7 @@ npx skills install yugasun/llm-wiki-skills llm-wiki
 ## Repository Layout
 
 ```
-llm-wiki-skill/
+llm-wiki-skills/
 ├── skills/llm-wiki/           # Canonical skill source
 │   ├── SKILL.md               # Main skill definition
 │   └── scripts/               # Helper scripts
