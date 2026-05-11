@@ -1,0 +1,24 @@
+{
+  "name": "llm-wiki-skill",
+  "id": "llm-wiki-skill",
+  "owner": {
+    "name": "yugasun"
+  },
+  "metadata": {
+    "description": "LLM wiki skill packaged for Claude Code installation",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "llm-wiki-skill",
+      "source": "./",
+      "description": "Initialize, ingest, query, lint, and maintain a durable Markdown wiki as an agent skill",
+      "version": "1.0.0",
+      "author": {
+        "name": "yugasun"
+      },
+      "keywords": ["wiki", "knowledge-base", "markdown", "research", "obsidian"],
+      "category": "knowledge-management"
+    }
+  ]
+}
