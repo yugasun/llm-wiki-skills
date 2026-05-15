@@ -2,7 +2,9 @@
 
 [English](README.md) | 中文版
 
-`llm-wiki-skills` 是一个跨平台的 skill 仓库，用于将 `llm-wiki` skill 安装到 Claude Code、GitHub Copilot、Codex 等支持 `SKILL.md` 格式的 AI Agent 中。
+> 构建持久积累的个人知识库，以纯 Markdown 存储 — 支持 Claude Code、Copilot、Codex 及所有兼容 SKILL.md 的 Agent。
+
+[![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ## 功能特性
 
@@ -28,9 +30,7 @@ LLM Wiki 不是软件，而是一种工作范式，采用三层分离设计：
 └─────────────────────────────────────────────────────────────┘
 ```
 
-**与 RAG 的区别**：RAG 每次查询从零发现知识。LLM Wiki = 知识随时间积累，知识网络持续生长。
-
-**Wiki 路径解析**：`WIKI_PATH` 环境变量 > `~/.llm-wiki` > 包含 `SCHEMA.md`+`index.md`+`log.md` 的当前目录 > `~/wiki`
+**与 RAG 的区别**：RAG 每次查询从零发现知识。LLM Wiki 随时间积累知识，知识网络持续生长。
 
 ## 快速安装
 
@@ -61,8 +61,6 @@ llm-wiki-skills/
 │   ├── SKILL.md               # 主 skill 定义
 │   └── scripts/               # 辅助脚本
 ├── .claude-plugin/            # Claude Code 插件清单
-├── .github/                   # GitHub Copilot 插件 + 镜像 skill
-├── .agents/                   # Codex/open-agent 镜像 skill
 └── scripts/                   # 维护脚本
     ├── sync-skill-layout.sh  # 同步 skill 到各平台目录
     └── verify-skill-layout.sh # 验证目录结构完整性
@@ -72,55 +70,40 @@ llm-wiki-skills/
 
 安装后，该 skill 支持以下工作流：
 
-| 功能 | 说明 |
-|------|------|
-| **初始化 (Initialize)** | 创建新的 Markdown Wiki，包含 `SCHEMA.md`、`index.md`、`log.md` 和目录结构 |
-| **摄取 (Ingest)** | 捕获来源（URL、PDF、笔记、转录）到 `raw/`，并合成链接页面 |
-| **查询 (Query)** | 搜索并整理 wiki 中积累的知识 |
-| **检查 (Lint)** | 审计断链、孤页、缺失 frontmatter 和过时内容 |
-| **定向 (Orient)** | 在任何 Wiki 操作前读取 schema、index 和最近日志 |
+| 功能 | 使用示例 | 执行内容 |
+|------|----------|----------|
+| **初始化 (Initialize)** | `initialize a wiki at ~/mywiki` | 创建 `SCHEMA.md`、`index.md`、`log.md` + 目录结构 |
+| **摄取 (Ingest)** | `ingest https://example.com/article` | 抓取内容 → 保存至 `raw/` → 合成链接页面 |
+| **查询 (Query)** | `what does my wiki say about transformers?` | 搜索积累的页面，整合答案并标注来源 |
+| **检查 (Lint)** | `lint my wiki` | 检查断链、孤页、缺失 frontmatter |
+| **定向 (Orient)** | `orient my wiki` | 在任何 Wiki 操作前读取 schema、index 和最近日志 |
 
-该 Wiki 设计为可在 Obsidian、VS Code 和纯文本工具中使用，无专有格式锁定。
+设计为可在 Obsidian、VS Code 和纯文本工具中使用，无专有格式锁定。
 
 ## 使用方式
 
-通过描述需求来调用 skill：
+与 Agent 对话，直接描述需求：
 
 ```text
-/initialize a personal knowledge base in ~/wiki
-/ingest these URLs into my wiki: https://example.com/article, https://example.com/paper
-/query my wiki about transformer architectures
-/lint my wiki for broken links
-/check my wiki health
-/what's in my wiki about [topic]
+initialize a personal knowledge base in ~/wiki
+ingest these URLs into my wiki: https://example.com/article, https://example.com/paper
+what does my wiki say about transformer architectures?
+lint my wiki for broken links
+what's in my wiki about [topic]?
 ```
 
-Skill 会自动解析 wiki 根目录（默认 `~/wiki`）。
+Wiki 根目录解析顺序：`WIKI_PATH` 环境变量 > `~/.llm-wiki` > 包含必要文件的当前目录 > `~/wiki`
 
 ## 前置要求
 
-- Node.js 18+（用于 `npx` 安装方式）
-- 对应的 Agent 平台（Claude Code、Copilot、Codex 等）
-
-## 维护
-
-将规范 skill 同步到所有平台目录：
-
-```bash
-./scripts/sync-skill-layout.sh
-```
-
-验证目录结构完整性：
-
-```bash
-./scripts/verify-skill-layout.sh
-```
+- **Node.js 18+** — 仅用于 `npx` 安装方式
+- 任意兼容 SKILL.md 的 Agent：Claude Code、GitHub Copilot、Codex 等
 
 ## 参考链接
 
-- [Karpathy's LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)
-- [LLM Wiki 架构详解](https://yugasun.com/post/llm-wiki-architecture)
+- [Karpathy's LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) — 灵感来源
+- [LLM Wiki 架构详解](https://yugasun.com/post/llm-wiki-architecture) — 详细设计
 
 ## 许可证
 
-MIT License - 详见 [LICENSE](LICENSE)。
+MIT — 详见 [LICENSE](LICENSE)

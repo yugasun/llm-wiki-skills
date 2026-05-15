@@ -2,7 +2,9 @@
 
 [中文版](README_zh.md) | English
 
-`llm-wiki-skills` is a cross-platform skill repository for installing the `llm-wiki` skill into Claude Code, GitHub Copilot, Codex, and other AI agents that understand the `SKILL.md` format.
+> Build a durable, compounding personal knowledge base as plain Markdown — works with Claude Code, Copilot, Codex, and any SKILL.md-compatible agent.
+
+[![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ## Features
 
@@ -28,9 +30,7 @@ LLM Wiki is not software — it's a working paradigm with three-layer separation
 └─────────────────────────────────────────────────────────────┘
 ```
 
-**vs. RAG**: RAG discovers knowledge from scratch every query. LLM Wiki = knowledge accumulates over time, the knowledge network grows continuously.
-
-**Wiki root resolution**: `WIKI_PATH` env > `~/.llm-wiki` > current directory with `SCHEMA.md`+`index.md`+`log.md` > `~/wiki`
+**vs. RAG**: RAG re-discovers knowledge from scratch every query. LLM Wiki accumulates knowledge over time — the knowledge network grows continuously.
 
 ## Quick Install
 
@@ -61,8 +61,6 @@ llm-wiki-skills/
 │   ├── SKILL.md               # Main skill definition
 │   └── scripts/               # Helper scripts
 ├── .claude-plugin/            # Claude Code plugin manifests
-├── .github/                   # GitHub Copilot plugin + mirrored skill
-├── .agents/                   # Codex/open-agent mirrored skill
 └── scripts/                   # Maintenance scripts
     ├── sync-skill-layout.sh  # Sync skill to all platform dirs
     └── verify-skill-layout.sh # Validate layout integrity
@@ -72,55 +70,40 @@ llm-wiki-skills/
 
 Once installed, the skill enables these workflows:
 
-| Task | Description |
-|------|-------------|
-| **Initialize** | Bootstrap a new Markdown wiki with `SCHEMA.md`, `index.md`, `log.md`, and directory structure |
-| **Ingest** | Capture sources (URLs, PDFs, notes, transcripts) into `raw/` and synthesize into linked pages |
-| **Query** | Search and compile answers from accumulated wiki pages |
-| **Lint** | Audit for broken links, orphan pages, missing frontmatter, and stale content |
-| **Orient** | Read schema, index, and recent log before any wiki operation |
+| Task | Prompt Example | What Happens |
+|------|----------------|--------------|
+| **Initialize** | `initialize a wiki at ~/mywiki` | Creates `SCHEMA.md`, `index.md`, `log.md` + directory structure |
+| **Ingest** | `ingest https://example.com/article` | Fetches content → saves to `raw/` → synthesizes linked page |
+| **Query** | `what does my wiki say about transformers?` | Searches accumulated pages, compiles answer with sources |
+| **Lint** | `lint my wiki` | Checks for broken links, orphan pages, missing frontmatter |
+| **Orient** | `orient my wiki` | Reads schema, index, and recent log before any operation |
 
-The wiki is designed for Obsidian, VS Code, and plain text tools — no proprietary format lock-in.
+Designed for Obsidian, VS Code, and plain text tools — no proprietary format lock-in.
 
 ## Usage
 
-Invoke the skill by describing what you want to do:
+Start a conversation with your agent and describe what you need:
 
 ```text
-/initialize a personal knowledge base in ~/wiki
-/ingest these URLs into my wiki: https://example.com/article, https://example.com/paper
-/query my wiki about transformer architectures
-/lint my wiki for broken links
-/check my wiki health
-/what's in my wiki about [topic]
+initialize a personal knowledge base in ~/wiki
+ingest these URLs into my wiki: https://example.com/article, https://example.com/paper
+what does my wiki say about transformer architectures?
+lint my wiki for broken links
+what's in my wiki about [topic]?
 ```
 
-The skill will automatically resolve your wiki root (defaults to `~/wiki` if not set).
+The skill resolves wiki root in order: `WIKI_PATH` env > `~/.llm-wiki` > current directory with required files > `~/wiki`
 
 ## Prerequisites
 
-- Node.js 18+ (for `npx` based install)
-- Corresponding agent platform (Claude Code, Copilot, Codex, etc.)
-
-## Maintenance
-
-Sync the canonical skill to all platform directories:
-
-```bash
-./scripts/sync-skill-layout.sh
-```
-
-Verify layout integrity:
-
-```bash
-./scripts/verify-skill-layout.sh
-```
+- **Node.js 18+** — only for `npx`-based install
+- Any SKILL.md-compatible agent: Claude Code, GitHub Copilot, Codex, etc.
 
 ## References
 
-- [Karpathy's LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)
-- [LLM Wiki Architecture](https://yugasun.com/post/llm-wiki-architecture)
+- [Karpathy's LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) — inspiration
+- [LLM Wiki Architecture](https://yugasun.com/post/llm-wiki-architecture) — detailed design
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) for details.
+MIT — see [LICENSE](LICENSE)
