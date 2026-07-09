@@ -58,9 +58,11 @@ npx skills install yugasun/llm-wiki-skills llm-wiki
 ```
 llm-wiki-skills/
 ├── skills/llm-wiki/           # Canonical skill source
-│   ├── SKILL.md               # Main skill definition
-│   └── scripts/               # Helper scripts
+│   ├── SKILL.md               # Main skill definition (v1.3+)
+│   ├── references/            # Templates + source adapters + ops loop
+│   └── scripts/               # init / lint / new-raw / rehash
 ├── .claude-plugin/            # Claude Code plugin manifests
+├── .github/                   # Copilot plugin + mirrored skill
 └── scripts/                   # Maintenance scripts
     ├── sync-skill-layout.sh  # Sync skill to all platform dirs
     └── verify-skill-layout.sh # Validate layout integrity
@@ -73,10 +75,13 @@ Once installed, the skill enables these workflows:
 | Task | Prompt Example | What Happens |
 |------|----------------|--------------|
 | **Initialize** | `initialize a wiki at ~/mywiki` | Creates `SCHEMA.md`, `index.md`, `log.md` + directory structure |
-| **Ingest** | `ingest https://example.com/article` | Fetches content → saves to `raw/` → synthesizes linked page |
-| **Query** | `what does my wiki say about transformers?` | Searches accumulated pages, compiles answer with sources |
-| **Lint** | `lint my wiki` | Checks for broken links, orphan pages, missing frontmatter |
+| **Ingest** | `加入 wiki：https://example.com/article` | Fetches content → saves to `raw/` → synthesizes linked page |
+| **Query** | `关于 transformers 我知道什么` | Searches accumulated pages, compiles answer with sources |
+| **Lint** | `lint wiki` | Runs `lint-wiki.sh` + heuristic checks (links, orphans, frontmatter) |
+| **Weekly review** | `本周回顾` | Conflicts, open questions, high-frequency missing pages |
 | **Orient** | `orient my wiki` | Reads schema, index, and recent log before any operation |
+
+Source adapters cover blog/PDF, inbox/chat-export, git summaries, and lark/mail/meeting digests. See `skills/llm-wiki/references/source-adapters.md`.
 
 Designed for Obsidian, VS Code, and plain text tools — no proprietary format lock-in.
 
@@ -86,13 +91,21 @@ Start a conversation with your agent and describe what you need:
 
 ```text
 initialize a personal knowledge base in ~/wiki
-ingest these URLs into my wiki: https://example.com/article, https://example.com/paper
-what does my wiki say about transformer architectures?
-lint my wiki for broken links
-what's in my wiki about [topic]?
+加入 wiki：https://example.com/article
+关于 transformer architectures 我知道什么
+lint wiki
+本周回顾
 ```
 
-The skill resolves wiki root in order: `WIKI_PATH` env > `~/.llm-wiki` > current directory with required files > `~/wiki`
+Deterministic helpers:
+
+```bash
+bash skills/llm-wiki/scripts/init-wiki.sh ~/wiki "domain"
+bash skills/llm-wiki/scripts/new-raw.sh ~/wiki inbox "note title"
+bash skills/llm-wiki/scripts/lint-wiki.sh ~/wiki
+```
+
+The skill resolves wiki root in order: explicit path > `WIKI_PATH` env > `~/.llm-wiki` > current directory with required files > `~/wiki`
 
 ## Prerequisites
 

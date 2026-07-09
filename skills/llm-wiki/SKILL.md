@@ -1,7 +1,7 @@
 ---
 name: llm-wiki
-description: "Use when the user wants to initialize, ingest, query, lint, or maintain a durable interlinked Markdown LLM wiki or personal knowledge base. Inspired by Andrej Karpathy's llm-wiki methodology."
-version: 1.0.0
+description: "构建并维护由 LLM 维护的个人知识库。触发：摄取来源进 wiki、查询 wiki 知识、lint 质量、'加入 wiki'、'关于 X 我知道什么'，或提到 LLM wiki / Karpathy wiki。"
+version: 1.3.0
 author: yugasun
 license: MIT
 metadata:
@@ -9,431 +9,242 @@ metadata:
   category: knowledge-management
 ---
 
-# LLM Wiki
+# LLM Wiki（Karpathy 风格）
 
-Build and maintain a persistent, compounding personal knowledge base as interlinked Markdown files.
-Inspired by [Andrej Karpathy's LLM Wiki pattern](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) and the [LLM Wiki Architecture](https://yugasun.com/post/llm-wiki-architecture) paradigm.
+用 LLM 构建并维护个人知识库。你管理两个目录：`raw/`（不可变来源）与编译后的知识页（`wiki/` 主题目录，或本项目的 `entities/` / `concepts/` / `synthesis/` 等）。来源进入 `raw/`，再编译为文章；wiki 随时间复利增长。
 
-## Core Philosophy
+Karpathy 核心观点：
 
-**Knowledge is compiled once and kept fresh — not re-derived from scratch on every query.**
+- 「LLM 撰写并维护 wiki；人类阅读并提问。」
+- 「Wiki 是持久、可复利的产物。」
 
-Traditional RAG scans from scratch on every question, with nothing persisting between queries. LLM Wiki's core insight: let the LLM handle all the bookkeeping (updating cross-references, keeping summaries current, marking contradictions), and humans only need to do three things: **curate sources, guide analysis, and ask good questions**.
+操作化实践参考 [astro-han/karpathy-llm-wiki](https://github.com/astro-han/karpathy-llm-wiki)；理念参考 [Karpathy gist](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) 与 [LLM Wiki Architecture](https://yugasun.com/post/llm-wiki-architecture)。
 
-**Fundamental difference from RAG:**
-- RAG = discovering knowledge from scratch every time
-- LLM Wiki = knowledge accumulates over time, the knowledge network grows continuously
+## 标准口令
 
-## When This Skill Activates
+| 口令 | 行为 |
+|------|------|
+| `加入 wiki：…` | Ingest |
+| `关于 X 我知道什么` | Query（默认不写文件） |
+| `lint wiki` | Lint（优先跑 `scripts/lint-wiki.sh`） |
+| `本周回顾` / `本月回顾` | 运营回顾，见 [references/ops-loop.md](references/ops-loop.md) |
 
-Use this skill when the user:
-- Asks to create, build, or start a wiki or knowledge base
-- Asks to ingest, add, or process a source (URL, PDF, notes, transcript)
-- Asks a question about their wiki's accumulated knowledge
-- Asks to lint, audit, or health-check their wiki
-- References their wiki, knowledge base, or notes in a research context
+随手记先入 `raw/inbox/`，再 ingest。分通道摄取见 [references/source-adapters.md](references/source-adapters.md)。
 
-## Architecture: Three Layers
+## Architecture
 
-LLM Wiki is not software — it's a working paradigm. Three-layer separation achieves concern separation:
+三层，均在用户项目根（或已解析的 wiki 根）下：
 
+**raw/** — 不可变来源（`inbox/` 除外可移动）。类型布局推荐子目录：`inbox/` `articles/` `papers/` `transcripts/` `notes/` `git/` `lark/` `mail/` `meeting/` `assets/`。
+
+**编译知识层** — 你拥有完整写权限。两种兼容布局（以既有 `SCHEMA.md` / 目录为准，勿强行迁移）：
+
+1. **主题布局**（与参考仓库一致）：`wiki/<topic>/<article>.md`，仅一层主题子目录。
+2. **类型布局**（本仓库 PersonalWiki）：`entities/` `concepts/` `comparisons/` `queries/` `synthesis/`，外加 `_archive/`。
+
+特殊文件（在 wiki 根，主题布局下即 `wiki/` 内）：
+
+- `index.md` — 全局索引：每文一行，按主题/类型分组，含链接 + 摘要 + Updated。
+- `log.md` — 追加式操作日志（`## [YYYY-MM-DD] <action> | <主题>`）。
+
+**SCHEMA.md / 本 SKILL.md** — 约定层：结构与工作流规则。本项目 durable wiki 在 `PersonalWiki/`；文档默认中文。
+
+模板在相对本文件的 `references/`。确定性脚本：`scripts/init-wiki.sh`、`lint-wiki.sh`、`new-raw.sh`、`rehash-raw.sh`。
+
+### Initialization
+
+默认在**首次 Ingest** 时触发。检查 `raw/` 与编译知识层是否存在；只创建缺失项，永不覆盖已有文件。
+
+可用启动脚本（推荐本技能）：
+
+```bash
+bash "${SKILL_DIR}/scripts/init-wiki.sh" "$WIKI" "$DOMAIN"
+printf '%s\n' "$WIKI" > "$HOME/.llm-wiki"
 ```
-┌─────────────────────────────────────────────────────────────┐
-│  Layer 3: Convention Layer (SCHEMA.md)                      │
-│  Tells LLM how to maintain the wiki — configured once,    │
-│  internalized by LLM for all future sessions                │
-├─────────────────────────────────────────────────────────────┤
-│  Layer 2: Persistent Knowledge Layer                       │
-│  (entities/ concepts/ synthesis/ comparisons/ queries/)    │
-│  LLM-owned and maintained — primary workspace              │
-├─────────────────────────────────────────────────────────────┤
-│  Layer 1: Raw Source Layer (raw/)                          │
-│  Immutable ground truth — LLM read-only, always retained  │
-│  for re-ingestion                                         │
-└─────────────────────────────────────────────────────────────┘
-```
 
-**Three-layer responsibilities:**
-- **Raw Source Layer (raw/)**: Factual foundation, added by user, LLM read-only, can be re-ingested anytime
-- **Persistent Knowledge Layer**: LLM's output artifact, readable and writable, primary workspace
-- **Convention Layer (SCHEMA.md)**: LLM's working contract, configured once, continuously effective
+最小手建（主题布局）：
 
-## Operating Contract
+- `raw/`（可含 `.gitkeep`）
+- `wiki/`（可含 `.gitkeep`）
+- `wiki/index.md` — 标题 `# Knowledge Base Index` / `# Wiki 索引`，正文可空
+- `wiki/log.md` — 标题 `# Wiki Log` / `# Wiki 日志`，正文可空
 
-- Wiki root resolution order: explicit user path > `WIKI_PATH` env var > remembered path in `~/.llm-wiki` > current working directory (when it already contains `SCHEMA.md`, `index.md`, and `log.md`) > `~/wiki`.
-- The wiki must remain readable in Obsidian, VS Code, and plain text tools.
-- Raw sources are immutable after capture. Fix interpretation in synthesized pages, not in `raw/`.
-- Every durable wiki action updates both navigation (`index.md`) and history (`log.md`).
-- Prefer fewer, stronger pages over many thin pages.
-- Preserve uncertainty. Use `confidence`, `contested`, `contradictions`, and explicit open questions instead of smoothing over weak evidence.
-- Do not mass-update 10+ existing pages without explaining the intended change set first, unless the user explicitly asked for autonomous bulk maintenance.
-- Treat the wiki root as a dedicated wiki directory. Do not initialize into a non-empty unrelated directory unless the user explicitly approves it.
-- Only add helper scripts for deterministic, repetitive work. For this skill, bundled scripting is justified for wiki bootstrap (`scripts/init-wiki.sh`), but ingest/query/lint remain mostly agent-driven until scale proves more tooling is needed.
+Wiki 根解析：用户显式路径 > `WIKI_PATH` > `~/.llm-wiki` > 当前目录（已有 `index.md` + `log.md` 且存在 `raw/` 或 `SCHEMA.md`）> `~/wiki`。
 
-## Directory Structure
+若 Query / Lint 找不到 wiki 结构：告知用户「先跑一次 ingest 以初始化 wiki」，不要自动创建。非空且无关目录勿初始化，除非用户批准。
+
+---
+
+## Ingest
+
+把来源抓进 `raw/`，再编译进知识层。**两步都必须做，无例外。**
+
+### Fetch（raw/）
+
+1. 用环境提供的网页/文件工具取得内容；无法访问则请用户粘贴。
+2. 选择主题目录：先复用已有 `raw/` 子目录；仅在主题确实不同时新建。
+3. 保存为 `raw/<topic>/YYYY-MM-DD-descriptive-slug.md`。
+   - slug 来自标题，kebab-case，最长 60 字符。
+   - 发表日未知 → 文件名可省略日期前缀；元数据 `Published` 仍写，值为 `Unknown`。
+   - 重名则加 `-2`、`-3` 后缀。
+   - 元数据：来源 URL、Collected、Published；若 `SCHEMA.md` 要求，另加 YAML frontmatter 与正文 `sha256`。
+   - 忠实保留原文；清理格式噪声；不改写观点。
+
+   格式见 [references/raw-template.md](references/raw-template.md)。
+   分通道字段与清洗规则见 [references/source-adapters.md](references/source-adapters.md)。
+   可用 `bash "${SKILL_DIR}/scripts/new-raw.sh" "$WIKI" <source-type> "标题"` 生成骨架。
+
+### Compile（知识页）
+
+判断新内容归属：
+
+- **与既有文章同一核心论题** → 合并进该文；把新来源加入 Sources/Raw；更新受影响章节。
+- **新概念** → 在最相关主题（或类型）目录新建文章；文件名用概念名，不用 raw 文件名。
+- **跨多主题** → 放最相关目录；用 See Also / `[[wikilink]]` 互链。
+
+以上可并存：一次来源可「合并一文 + 另建一文」。始终检查事实冲突：矛盾处标注来源；合并时写在该文内；分属两文则两边都注并互链。
+
+文章格式见 [references/article-template.md](references/article-template.md)。要点：
+
+- Sources：作者/机构/出版物 + 日期，分号分隔。
+- Raw：指向 `raw/` 的 markdown 链接（或 frontmatter `sources`），分号分隔。
+- 主题布局下，从 `wiki/<topic>/` 出发的相对路径为 `../../raw/<topic>/<file>.md`。
+
+### Cascade Updates
+
+主文之后检查涟漪：
+
+1. 扫描同主题（或同类型）目录中受影响的文章。
+2. 扫描 `index.md` 中其他主题的相关条目。
+3. 对内容实质受影响的文章全部更新，并刷新其 Updated。
+
+**Archive 页永不级联更新**（时点快照）。未说明变更集时，勿盲改 10+ 页。
+
+### Post-Ingest
+
+更新 `index.md`：为每个触达文章增改条目；新主题节加一行描述。Updated = 知识内容最后实质变更日，不是文件系统 mtime。格式见 [references/index-template.md](references/index-template.md)。
+
+追加 `log.md`：
 
 ```text
-wiki/
-|-- SCHEMA.md              # Domain, conventions, page thresholds, tag taxonomy
-|-- index.md               # Catalog of synthesized pages with one-line summaries
-|-- log.md                 # Append-only action history
-|-- raw/                   # Immutable captured sources
-|   |-- articles/
-|   |-- papers/
-|   |-- transcripts/
-|   |-- notes/
-|   `-- assets/
-|-- entities/              # People, organizations, products, projects, tools
-|-- concepts/              # Concepts, methods, principles, reusable mental models
-|-- comparisons/           # Side-by-side analysis and tradeoff records
-|-- queries/               # Filed answers worth preserving
-|-- synthesis/             # Higher-level maps, playbooks, and multi-source summaries
-`-- _archive/              # Superseded pages kept for traceability
+## [YYYY-MM-DD] ingest | <主文章标题>
+- Updated: <级联更新的文章标题>
+- Updated: <另一篇>
 ```
 
-If an existing wiki uses a compatible but different structure, follow `SCHEMA.md` rather than forcing this layout. Only migrate structure when the user asks.
+无级联则省略 `- Updated:` 行。
 
-## Resolve The Wiki Root
+批量摄取：先读完全部来源，识别共享概念，再成批编译。
 
-Before any ingest, query, lint, or edit workflow, resolve the wiki root in this order:
+---
 
-1. If the user explicitly names a path, use that path.
-2. Else if `WIKI_PATH` is set, use it.
-3. Else if `~/.llm-wiki` exists, use the path stored there.
-4. Else if the current working directory already contains `SCHEMA.md`, `index.md`, and `log.md`, treat the current working directory as the wiki root.
-5. Else use `~/wiki`.
+## Query
 
-Shell pattern for steps 2-5:
+搜索 wiki 并回答。触发示例：
 
-```bash
-if [ -n "${WIKI_PATH:-}" ]; then
-  WIKI="$WIKI_PATH"
-elif [ -f "$HOME/.llm-wiki" ]; then
-  WIKI="$(cat "$HOME/.llm-wiki")"
-elif [ -f "SCHEMA.md" ] && [ -f "index.md" ] && [ -f "log.md" ]; then
-  WIKI="$PWD"
-else
-  WIKI="$HOME/wiki"
-fi
-```
+- 「关于 X 我知道什么？」
+- 「总结与 Y 相关的一切」
+- 「基于我的 wiki 比较 A 和 B」
 
-If the resolved root does not exist yet and the user is asking to ingest into a wiki, initialize it first. If the target directory exists but is non-empty and does not already look like a wiki, stop and ask before bootstrapping into it.
+### Steps
 
-## Session Orientation
+1. 读 `index.md` 定位相关文章；有 `SCHEMA.md` 时一并阅读。
+2. 阅读这些文章并综合答案。
+3. **优先 wiki 内容**，而非训练先验。对话中引用：`[文章标题](wiki/topic/article.md)` 或 `[[文章标题]]`（项目根相对路径用于对话；wiki 文件内用相对当前文件的路径 / wikilink）。
+4. 答案输出在对话中。**除非被要求，否则不写文件。**
 
-Before ingesting, querying, or editing an existing wiki:
+### Archiving
 
-1. Resolve the wiki root.
-2. Read `SCHEMA.md` if present.
-3. Read `index.md` if present.
-4. Read the last 20-30 entries of `log.md` if present.
-5. Search the wiki for the task's key terms before creating a new page.
+仅当用户明确要求归档或保存答案到 wiki：
 
-This prevents duplicate pages, broken conventions, and repeated work.
+1. 写成新 wiki 页。见 [references/archive-template.md](references/archive-template.md)。把对话中的项目根相对路径改写成文件相对路径（同目录用文件名；跨主题用 `../topic/file.md`）或 `[[wikilink]]`。
+   - Sources：指向答案所引的 **wiki 文章**（不是 raw）。
+   - **无 Raw 字段**。
+   - 文件名反映查询主题，如 `transformer-architectures-overview.md`。
+   - 放在最相关主题目录（或本项目的 `queries/`）。
+2. **始终新建页**。永不把归档问答合并进既有文章。
+3. 更新 `index.md`；Summary 前缀 `[Archived]` 或 `[归档]`。
+4. 追加 `log.md`：
 
-Useful shell patterns:
-
-```bash
-rg -n 'keyword|related term' "$WIKI" -g '*.md'
-find "$WIKI" -maxdepth 3 -name '*.md' | sort
-tail -80 "$WIKI/log.md"
-```
-
-## Initialize A Wiki
-
-When creating a new wiki:
-
-1. Resolve the target root using the rules above.
-2. If that root already contains `SCHEMA.md`, `index.md`, and `log.md`, treat it as already initialized; do not reinitialize unless the user explicitly asks.
-3. If the target directory exists but is non-empty and does not already look like a wiki, stop and ask before modifying it.
-4. Determine the domain. If the user has not specified one, use a broad personal knowledge base domain and note that it is easy to refine later.
-5. Run the bootstrap helper (`SKILL_DIR` is injected by the agent runtime and points to the skill's directory):
-
-   ```bash
-   bash "${SKILL_DIR}/scripts/init-wiki.sh" "$WIKI" "$DOMAIN"
+   ```text
+   ## [YYYY-MM-DD] query | Archived: <page title>
    ```
 
-6. Remember the chosen root for future sessions:
+不要归档琐碎查询。
 
-   ```bash
-   printf '%s\n' "$WIKI" > "$HOME/.llm-wiki"
-   ```
+---
 
-7. Report the created files and suggest the first high-value sources to ingest.
+## Lint
 
-### Bundled bootstrap script
+质量检查。两类权限不同。
 
-`scripts/init-wiki.sh` is worth keeping because initialization is deterministic and repetitive:
+### Deterministic Checks（自动修复）
 
-- `SKILL_DIR` means the directory containing this `SKILL.md`; use it when invoking bundled helpers.
-- it creates the directory skeleton
-- it writes starter `SCHEMA.md`, `index.md`, and `log.md`
-- it refuses to overwrite an already initialized wiki root
-- it refuses to bootstrap into a non-empty unrelated directory
+优先运行：
 
-Do **not** add more scripts just because a workflow exists in prose. Add them only when a step becomes repetitive enough that the agent would otherwise keep re-implementing shell glue.
+```bash
+bash "${SKILL_DIR}/scripts/lint-wiki.sh" "$WIKI"
+```
 
-### Minimal `SCHEMA.md`
+脚本覆盖索引缺失/断链、知识页 frontmatter 必填字段、wikilink、raw 引用、孤儿页启发式。Agent 仍负责冲突与过期主张等启发式项。
 
-````markdown
-# Wiki Schema
+**Index consistency** — 对比 `index.md` 与实际知识页文件（排除 `index.md`、`log.md`、`SCHEMA.md`）：
 
-## Domain
+- 文件存在但不在索引 → 补条目，摘要用 `(no summary)` / `(无摘要)`；Updated 优先用文内元数据，否则用 mtime。
+- 索引指向不存在文件 → 标 `[MISSING]` / `[缺失]`；不擅自删条目。
 
-Personal knowledge base for research, projects, decisions, reusable workflows, and long-lived learning.
+**Internal links** — 检查知识页正文与 Sources 中的链接 / `[[wikilink]]`（Raw 字段由下一项校验；index/log 由上一项处理）：
+
+- 目标不存在 → 在知识层按同名搜索。
+  - 恰好一个匹配 → 改路径/链接。
+  - 零个或多个 → 报告用户。
+
+**Raw references** — Raw / `sources` 中每个指向 `raw/` 的链接必须存在：
+
+- 不存在 → 在 `raw/` 按同名搜索；唯一匹配则改路径；否则报告。
+
+**See Also** — 在各主题/类型目录内：
+
+- 补上明显缺失的相关文交叉引用。
+- 删除指向已删文件的链接。
+
+### Heuristic Checks（只报告）
+
+- 跨文事实矛盾；来源分歧却缺少冲突标注
+- 被更新来源取代的过期主张
+- 无入链孤儿页
+- 缺少跨主题引用
+- 高频提及却无独立页的概念
+- 归档页所引源文自归档后已 substantively 更新
+- （若使用 frontmatter）`confidence: low` / `contested: true` / 非空 `contradictions`
+
+### Post-Lint
+
+```text
+## [YYYY-MM-DD] lint | <N> issues found, <M> auto-fixed
+```
+
+---
 
 ## Conventions
 
-- File names use lowercase kebab-case.
-- Every synthesized page starts with YAML frontmatter.
-- Use `[[wikilinks]]` for internal links.
-- New or updated pages should have at least two meaningful outbound links when possible.
-- Add every synthesized page to `index.md`.
-- Append every ingest, query filing, lint, archive, and schema change to `log.md`.
-- Use provenance markers for specific claims when a page synthesizes multiple sources: `^[raw/articles/source-name.md]`.
-
-## Frontmatter
-
-```yaml
----
-title: Page Title
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
-type: entity | concept | comparison | query | synthesis
-tags: []
-sources: []
-confidence: high | medium | low
-contested: false
-contradictions: []
----
-```
-
-## Tag Taxonomy
-
-Start with a small taxonomy and extend deliberately:
-
-- knowledge-management
-- ai
-- engineering
-- finance
-- research
-- writing
-- workflow
-- decision
-- project
-- person
-- organization
-- tool
-- source
-
-New tags must be added here before use.
-
-## Page Thresholds
-
-- Create a page when a concept/entity is central to a source, appears across multiple sources, or is likely to be reused.
-- Add to an existing page for passing mentions or incremental facts.
-- Do not create pages for trivia, one-off context, or material outside the wiki domain.
-- Split pages around 200 lines when they mix distinct topics.
-- Archive pages when superseded; do not silently delete knowledge.
-
-## Update Policy
-
-- Prefer newer primary sources over older secondary sources, but keep both when the conflict matters.
-- Mark unresolved conflicts with `contested: true` and `contradictions`.
-- Never overwrite a prior conclusion without preserving why it changed.
-````
-
-## Ingest Sources
-
-When the user provides a URL, PDF, local file, pasted text, transcript, or note:
-
-1. Capture the raw source under `raw/` with a descriptive kebab-case file name.
-2. Add raw source frontmatter:
-
-   ```yaml
-   ---
-   title: Source Title
-   source_url: https://example.com
-   ingested: YYYY-MM-DD
-   sha256: <body-hash>
-   source_type: article | paper | transcript | note | file
-   ---
-   ```
-
-3. Compute `sha256` over the body after frontmatter. On re-ingest, compare hashes and report unchanged or drifted content.
-4. Search existing pages and `index.md` for relevant entities and concepts.
-5. Update existing pages before creating new ones.
-6. Create new pages only when they meet `SCHEMA.md` thresholds.
-7. Cross-link pages with `[[wikilinks]]`; add backlinks where useful.
-8. Use only tags from `SCHEMA.md`, adding taxonomy entries first when needed.
-9. Update `index.md` once after page edits.
-10. Append a `log.md` entry listing files created and updated.
-
-For bulk ingest, read all sources first, identify shared entities/concepts, then update pages in one batch to avoid duplicate or inconsistent pages.
-
-## Query The Wiki
-
-When answering from the wiki:
-
-1. Orient from `SCHEMA.md`, `index.md`, and recent `log.md`.
-2. Search for relevant terms across Markdown files.
-3. Read the strongest relevant pages and raw sources only as needed.
-4. Answer from the compiled wiki, naming the pages used with `[[wikilinks]]`.
-5. File the answer into `queries/`, `comparisons/`, or `synthesis/` only if it would be expensive to reconstruct later.
-6. Log whether the query was answered only or also filed.
-
-Do not file trivial lookups. Durable pages should encode reusable synthesis, decisions, or hard-won research.
-
-## Lint And Health Check
-
-When auditing the wiki, check:
-
-- Broken `[[wikilinks]]`.
-- Orphan pages with no inbound links.
-- Pages missing from `index.md`.
-- Missing or invalid frontmatter.
-- Tags not present in `SCHEMA.md`.
-- Pages over roughly 200 lines.
-- Pages with `confidence: low`, `contested: true`, or non-empty `contradictions`.
-- Raw source hash drift.
-- Stale pages whose domain is fast-moving and whose `updated` date is old.
-- `log.md` size; rotate to `log-YYYY.md` when it grows beyond about 500 entries.
-
-Report findings by severity: broken navigation first, then schema/index defects, source integrity, contested/low-confidence knowledge, stale content, and style issues.
-
-## Page Patterns
-
-### Entity
-
-```markdown
----
-title: Entity Name
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
-type: entity
-tags: [organization]
-sources: [raw/articles/source.md]
-confidence: medium
-contested: false
-contradictions: []
----
-
-# Entity Name
-
-## Summary
-
-What this entity is and why it matters.
-
-## Key Facts
-
-- Fact with source/provenance.
-
-## Relationships
-
-- Related to [[other-page]] because ...
-
-## Open Questions
-
-- Question that still needs evidence.
-```
-
-### Concept
-
-```markdown
----
-title: Concept Name
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
-type: concept
-tags: [research]
-sources: []
-confidence: medium
-contested: false
-contradictions: []
----
-
-# Concept Name
-
-## Definition
-
-Short explanation.
-
-## Why It Matters
-
-Reusable insight.
-
-## Evidence
-
-- Source-backed details.
-
-## Related
-
-- [[related-concept]]
-```
-
-### Synthesis
-
-```markdown
----
-title: Synthesis Title
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
-type: synthesis
-tags: [workflow]
-sources: []
-confidence: medium
-contested: false
-contradictions: []
----
-
-# Synthesis Title
-
-## Claim
-
-The distilled conclusion.
-
-## Supporting Evidence
-
-| Evidence | Source | Weight |
-| --- | --- | --- |
-| ... | [[source-or-page]] | high/medium/low |
-
-## Implications
-
-- What should change because of this.
-
-## Watch Items
-
-- What evidence could overturn the conclusion.
-```
-
-## Lint Self-Healing Mechanism
-
-Lint is the most overlooked but most critical operation for long-term quality. Run weekly or after accumulating enough new sources. A complete Lint checks:
-
-1. **Contradiction detection**: Scan all pages with ⚠️ markers for potential contradictions between old and new content
-2. **Stale content detection**: Find claims older than 6 months, compare against latest ingested content, flag potentially outdated info
-3. **Orphan page detection**: Find pages not linked from any other page, suggest adding references
-4. **Missing concept detection**: Find concepts mentioned across multiple sources but without dedicated pages, list suggested new pages
-5. **Missing link detection**: Find places that mention an entity X but don't use `[[X]]` wikilink
-
-**Real scenario for Lint discovering contradictions:**
-
-Your wiki has a concept page about "Transformer attention mechanism computational complexity." An early 2022 paper says it's O(n²), while a recently ingested 2025 paper introduces a new linear attention variant with O(n) complexity. Lint discovers this contradiction, adds a warning to the concept page with both source citations, and suggests creating a "linear attention" sub-concept page.
-
-Lint's essence is giving the knowledge base **self-healing capability**: contradictions don't quietly accumulate, stale claims don't persist long-term, and wiki quality improves over time rather than degrading.
-
-## Pitfalls
-
-- Skipping orientation before edits.
-- Treating raw sources as editable notes.
-- Creating duplicate pages because only `index.md` was checked.
-- Adding tags without updating the taxonomy.
-- Filing every answer instead of only reusable synthesis.
-- Hiding contradictions by rewriting the latest view as settled fact.
-- Letting `index.md` and `log.md` drift from the filesystem.
-
-## References
-
-- [Karpathy's LLM Wiki Gist](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)
-- [LLM Wiki: Beyond RAG Persistent Knowledge Paradigm](https://yugasun.com/post/llm-wiki-architecture)
+- 标准 Markdown；链接在文件内用相对路径，或本项目约定的 `[[wikilink]]`。
+- 主题布局：`wiki/` 仅一层主题子目录，不再嵌套。
+- 日志 / Collected / Archived 用当天日期；Updated = 知识内容实质变更日；Published 来自来源（未知则 `Unknown`）。
+- 对话引用用项目根相对路径；wiki 文件内用相对当前文件的路径。
+- Ingest 更新 `index.md` + `log.md`。Archive（来自 Query）两者都更新。Lint 更新 `log.md`（自动修索引时才改 `index.md`）。纯 Query 不写任何文件。
+- 优先更少但更强的页面；保留不确定性，勿用最新观点抹掉旧矛盾。
+- 完整约定以该 wiki 的 `SCHEMA.md` 为准（若存在）。
+
+## 参考模板
+
+| 文件 | 用途 |
+|------|------|
+| [references/raw-template.md](references/raw-template.md) | 不可变来源 |
+| [references/source-adapters.md](references/source-adapters.md) | 博客/PDF/对话/Git/飞书邮件会议适配 |
+| [references/ops-loop.md](references/ops-loop.md) | 口令、inbox、周/月回顾 |
+| [references/article-template.md](references/article-template.md) | 编译后的知识文章 |
+| [references/archive-template.md](references/archive-template.md) | 查询归档（时点快照） |
+| [references/index-template.md](references/index-template.md) | 全局索引 |
+| [references/log-template.md](references/log-template.md) | 操作日志 |
+| [references/entity-template.md](references/entity-template.md) 等 | 类型布局专用页 |

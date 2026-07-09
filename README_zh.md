@@ -58,9 +58,11 @@ npx skills install yugasun/llm-wiki-skills llm-wiki
 ```
 llm-wiki-skills/
 ├── skills/llm-wiki/           # 规范 skill 源码
-│   ├── SKILL.md               # 主 skill 定义
-│   └── scripts/               # 辅助脚本
+│   ├── SKILL.md               # 主 skill 定义（v1.3+）
+│   ├── references/            # 模板、摄取适配、运营闭环
+│   └── scripts/               # init / lint / new-raw / rehash
 ├── .claude-plugin/            # Claude Code 插件清单
+├── .github/                   # Copilot 插件 + 镜像 skill
 └── scripts/                   # 维护脚本
     ├── sync-skill-layout.sh  # 同步 skill 到各平台目录
     └── verify-skill-layout.sh # 验证目录结构完整性
@@ -72,11 +74,14 @@ llm-wiki-skills/
 
 | 功能 | 使用示例 | 执行内容 |
 |------|----------|----------|
-| **初始化 (Initialize)** | `initialize a wiki at ~/mywiki` | 创建 `SCHEMA.md`、`index.md`、`log.md` + 目录结构 |
-| **摄取 (Ingest)** | `ingest https://example.com/article` | 抓取内容 → 保存至 `raw/` → 合成链接页面 |
-| **查询 (Query)** | `what does my wiki say about transformers?` | 搜索积累的页面，整合答案并标注来源 |
-| **检查 (Lint)** | `lint my wiki` | 检查断链、孤页、缺失 frontmatter |
-| **定向 (Orient)** | `orient my wiki` | 在任何 Wiki 操作前读取 schema、index 和最近日志 |
+| **初始化** | `initialize a wiki at ~/mywiki` | 创建 `SCHEMA.md`、`index.md`、`log.md` + 目录结构 |
+| **摄取** | `加入 wiki：https://example.com/article` | 抓取内容 → 保存至 `raw/` → 合成链接页面 |
+| **查询** | `关于 transformers 我知道什么` | 搜索积累的页面，整合答案并标注来源 |
+| **检查** | `lint wiki` | 运行 `lint-wiki.sh` + 启发式检查 |
+| **周回顾** | `本周回顾` | 冲突、开放问题、高频未建页概念 |
+| **定向** | `orient my wiki` | 在任何 Wiki 操作前读取 schema、index 和最近日志 |
+
+分通道摄取见 `skills/llm-wiki/references/source-adapters.md`。
 
 设计为可在 Obsidian、VS Code 和纯文本工具中使用，无专有格式锁定。
 
@@ -86,13 +91,21 @@ llm-wiki-skills/
 
 ```text
 initialize a personal knowledge base in ~/wiki
-ingest these URLs into my wiki: https://example.com/article, https://example.com/paper
-what does my wiki say about transformer architectures?
-lint my wiki for broken links
-what's in my wiki about [topic]?
+加入 wiki：https://example.com/article
+关于 transformer architectures 我知道什么
+lint wiki
+本周回顾
 ```
 
-Wiki 根目录解析顺序：`WIKI_PATH` 环境变量 > `~/.llm-wiki` > 包含必要文件的当前目录 > `~/wiki`
+确定性脚本：
+
+```bash
+bash skills/llm-wiki/scripts/init-wiki.sh ~/wiki "领域描述"
+bash skills/llm-wiki/scripts/new-raw.sh ~/wiki inbox "随手记标题"
+bash skills/llm-wiki/scripts/lint-wiki.sh ~/wiki
+```
+
+Wiki 根目录解析顺序：显式路径 > `WIKI_PATH` > `~/.llm-wiki` > 包含必要文件的当前目录 > `~/wiki`
 
 ## 前置要求
 

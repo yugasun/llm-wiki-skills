@@ -1,0 +1,11 @@
+{
+  "name": "llm-wiki",
+  "description": "LLM wiki skill packaged for GitHub Copilot / SKILL.md-compatible agents",
+  "version": "1.3.0",
+  "author": {
+    "name": "yugasun"
+  },
+  "license": "MIT",
+  "keywords": ["wiki", "knowledge-base", "markdown", "research", "obsidian"],
+  "skills": ["./.github/skills/llm-wiki"]
+}

@@ -11,6 +11,11 @@ required_files=(
   ".claude-plugin/marketplace.json"
   ".github/plugin.json"
   "skills/llm-wiki/scripts/init-wiki.sh"
+  "skills/llm-wiki/scripts/lint-wiki.sh"
+  "skills/llm-wiki/scripts/new-raw.sh"
+  "skills/llm-wiki/scripts/rehash-raw.sh"
+  "skills/llm-wiki/references/source-adapters.md"
+  "skills/llm-wiki/references/ops-loop.md"
   ".github/skills/llm-wiki/SKILL.md"
   ".github/skills/llm-wiki/scripts/init-wiki.sh"
   ".agents/skills/llm-wiki/SKILL.md"
@@ -64,15 +69,15 @@ grep -q 'skills/llm-wiki/SKILL.md' AGENTS.md || {
   exit 1
 }
 
-grep -q '~/.llm-wiki-path' "skills/llm-wiki/SKILL.md" || {
-  echo "SKILL.md missing remembered wiki root path guidance" >&2
+grep -qE '~/\.llm-wiki|\$HOME/\.llm-wiki' "skills/llm-wiki/SKILL.md" || {
+  echo "SKILL.md missing remembered wiki root path guidance (~/.llm-wiki)" >&2
   exit 1
 }
 
-grep -q 'current working directory' "skills/llm-wiki/SKILL.md" || {
-  echo "SKILL.md missing current working directory root guidance" >&2
+if ! grep -qE 'current working directory|当前目录' "skills/llm-wiki/SKILL.md"; then
+  echo "SKILL.md missing current working directory / 当前目录 root guidance" >&2
   exit 1
-}
+fi
 
 grep -q '~/wiki' "skills/llm-wiki/SKILL.md" || {
   echo "SKILL.md missing ~/wiki fallback guidance" >&2
@@ -83,3 +88,10 @@ grep -q 'init-wiki.sh' "skills/llm-wiki/SKILL.md" || {
   echo "SKILL.md missing init-wiki.sh guidance" >&2
   exit 1
 }
+
+grep -q 'lint-wiki.sh' "skills/llm-wiki/SKILL.md" || {
+  echo "SKILL.md missing lint-wiki.sh guidance" >&2
+  exit 1
+}
+
+echo "skill layout ok"
