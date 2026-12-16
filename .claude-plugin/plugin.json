@@ -1,7 +1,7 @@
 {
   "name": "llm-wiki",
   "description": "LLM wiki skill packaged for Claude Code plugin installation",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "author": {
     "name": "yugasun"
   },

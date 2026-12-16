@@ -10,6 +10,8 @@ required_files=(
   ".claude-plugin/plugin.json"
   ".claude-plugin/marketplace.json"
   ".github/plugin.json"
+  "skills/llm-wiki/scripts/visualize.py"
+  "skills/llm-wiki/references/visualize.md"
   "skills/llm-wiki/scripts/init-wiki.sh"
   "skills/llm-wiki/scripts/lint-wiki.sh"
   "skills/llm-wiki/scripts/new-raw.sh"

@@ -1,10 +1,10 @@
 ---
 name: llm-wiki
-description: "构建并维护由 LLM 维护的个人知识库。触发：摄取来源进 wiki、查询 wiki 知识、lint 质量、'加入 wiki'、'关于 X 我知道什么'，或提到 LLM wiki / Karpathy wiki。"
-version: 1.3.0
-author: yugasun
+description: "构建并维护由 LLM 维护的个人知识库。触发：摄取来源进 wiki、查询 wiki 知识、lint 质量、'加入 wiki'、'关于 X 我知道什么'、'可视化：主题'，或提到 LLM wiki / Karpathy wiki。"
 license: MIT
 metadata:
+  version: "1.4.0"
+  author: yugasun
   tags: [wiki, knowledge-base, markdown, research, notes, personal-kb, obsidian]
   category: knowledge-management
 ---
@@ -26,8 +26,11 @@ Karpathy 核心观点：
 |------|------|
 | `加入 wiki：…` | Ingest |
 | `关于 X 我知道什么` | Query（默认不写文件） |
+| `可视化：<主题>` | [生成或增量更新 Archify 交互导读图](references/visualize.md)，保留节点和阅读顺序的依据 |
 | `lint wiki` | Lint（优先跑 `scripts/lint-wiki.sh`） |
 | `本周回顾` / `本月回顾` | 运营回顾，见 [references/ops-loop.md](references/ops-loop.md) |
+
+收到 `可视化：` 或 `可视化:` 时，先解析已有 Wiki 根，再按 [可视化流程](references/visualize.md) 执行。不要初始化空库。
 
 随手记先入 `raw/inbox/`，再 ingest。分通道摄取见 [references/source-adapters.md](references/source-adapters.md)。
 
@@ -40,14 +43,14 @@ Karpathy 核心观点：
 **编译知识层** — 你拥有完整写权限。两种兼容布局（以既有 `SCHEMA.md` / 目录为准，勿强行迁移）：
 
 1. **主题布局**（与参考仓库一致）：`wiki/<topic>/<article>.md`，仅一层主题子目录。
-2. **类型布局**（本仓库 PersonalWiki）：`entities/` `concepts/` `comparisons/` `queries/` `synthesis/`，外加 `_archive/`。
+2. **类型布局**：`entities/` `concepts/` `comparisons/` `queries/` `synthesis/`，外加 `_archive/`。
 
 特殊文件（在 wiki 根，主题布局下即 `wiki/` 内）：
 
 - `index.md` — 全局索引：每文一行，按主题/类型分组，含链接 + 摘要 + Updated。
 - `log.md` — 追加式操作日志（`## [YYYY-MM-DD] <action> | <主题>`）。
 
-**SCHEMA.md / 本 SKILL.md** — 约定层：结构与工作流规则。本项目 durable wiki 在 `PersonalWiki/`；文档默认中文。
+**SCHEMA.md / 本 SKILL.md** — 约定层：结构与工作流规则。沿用目标知识库的目录和文档语言。
 
 模板在相对本文件的 `references/`。确定性脚本：`scripts/init-wiki.sh`、`lint-wiki.sh`、`new-raw.sh`、`rehash-raw.sh`。
 
@@ -131,6 +134,8 @@ Wiki 根解析：用户显式路径 > `WIKI_PATH` > `~/.llm-wiki` > 当前目录
 - Updated: <级联更新的文章标题>
 - Updated: <另一篇>
 ```
+
+若已有 `visuals/*/topic.json`，在索引和日志落盘后按 [可视化流程](references/visualize.md) 运行 `all --check`。报告受影响主题，不自动确认内容变化。
 
 无级联则省略 `- Updated:` 行。
 

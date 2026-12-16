@@ -15,7 +15,7 @@
 - 发表日期未知：可省略日期前缀；`Published` 仍写 `Unknown`
 - 重名：追加 `-2`、`-3` …
 
-## PersonalWiki 变体（可选 frontmatter）
+## 类型目录布局（可选 frontmatter）
 
 当 `SCHEMA.md` 要求 YAML 与正文哈希时，在标题块前增加：
 

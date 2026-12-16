@@ -25,10 +25,10 @@
 ## 示例
 
 ```markdown
-## [2026-07-09] ingest | AGI 之路工程知识地图
-- 新建: synthesis/agi-roadmap-engineering-knowledge-map.md
-- Updated: personal-knowledge-and-skills
-- Updated: domain-skills-and-agent-skills
+## [2026-07-09] ingest | 阳台种植指南
+- 新建: synthesis/balcony-garden.md
+- Updated: seed-selection
+- Updated: plant-care
 
 ## [2026-07-09] query | 归档: wiki 覆盖范围与开放问题
 

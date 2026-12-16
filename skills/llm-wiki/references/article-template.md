@@ -23,7 +23,7 @@
 
 ---
 
-## PersonalWiki 变体（可选 frontmatter）
+## 类型目录布局（可选 frontmatter）
 
 当 wiki 根目录使用 `entities/` / `concepts/` / `synthesis/` 等类型目录，且 `SCHEMA.md` 要求 YAML frontmatter 时，在标题块前增加：
 

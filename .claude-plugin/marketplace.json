@@ -13,7 +13,7 @@
       "name": "llm-wiki-skills",
       "source": "./",
       "description": "Initialize, ingest, query, lint, and maintain a durable Markdown wiki as an agent skill",
-      "version": "1.0.0",
+      "version": "1.4.0",
       "author": {
         "name": "yugasun"
       },

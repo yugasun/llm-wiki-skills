@@ -11,9 +11,9 @@ source-type:
   git | lark | mail | meeting | file
 
 examples:
-  new-raw.sh PersonalWiki inbox "一个想法"
-  new-raw.sh PersonalWiki blog "文章标题" --url https://example.com
-  new-raw.sh PersonalWiki git "fincrawler 仓库摘要"
+  new-raw.sh ~/wiki inbox "一个想法"
+  new-raw.sh ~/wiki blog "文章标题" --url https://example.com
+  new-raw.sh ~/wiki git "example-app 仓库摘要"
 EOF
   exit 1
 }

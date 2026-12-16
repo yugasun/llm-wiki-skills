@@ -24,7 +24,7 @@
 
 ---
 
-## PersonalWiki 变体（可选 frontmatter）
+## 类型目录布局（可选 frontmatter）
 
 归档到 `queries/`（或主题目录）且需要 frontmatter 时：
 

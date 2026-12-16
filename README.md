@@ -78,6 +78,7 @@ Once installed, the skill enables these workflows:
 | **Ingest** | `加入 wiki：https://example.com/article` | Fetches content → saves to `raw/` → synthesizes linked page |
 | **Query** | `关于 transformers 我知道什么` | Searches accumulated pages, compiles answer with sources |
 | **Lint** | `lint wiki` | Runs `lint-wiki.sh` + heuristic checks (links, orphans, frontmatter) |
+| **Visualize** | `可视化：阳台种植指南` | [Build an interactive reading guide](skills/llm-wiki/references/visualize.md) with source hashes and incremental updates. Optional renderer requires Archify, Python 3.9+, Node.js 18+ and Chrome. |
 | **Weekly review** | `本周回顾` | Conflicts, open questions, high-frequency missing pages |
 | **Orient** | `orient my wiki` | Reads schema, index, and recent log before any operation |
 

@@ -78,6 +78,7 @@ llm-wiki-skills/
 | **摄取** | `加入 wiki：https://example.com/article` | 抓取内容 → 保存至 `raw/` → 合成链接页面 |
 | **查询** | `关于 transformers 我知道什么` | 搜索积累的页面，整合答案并标注来源 |
 | **检查** | `lint wiki` | 运行 `lint-wiki.sh` + 启发式检查 |
+| **可视化** | `可视化：阳台种植指南` | [生成可追溯、可增量更新的交互导读图](skills/llm-wiki/references/visualize.md)。按需使用 Archify、Python 3.9+、Node.js 18+ 和 Chrome。 |
 | **周回顾** | `本周回顾` | 冲突、开放问题、高频未建页概念 |
 | **定向** | `orient my wiki` | 在任何 Wiki 操作前读取 schema、index 和最近日志 |
 

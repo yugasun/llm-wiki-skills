@@ -16,7 +16,7 @@
 | 抓取 | URL → 正文 Markdown；系列文先建 inventory note，再逐篇摄取 |
 | 必填 | `source_url`、`ingested`、`source_type: blog`（或 `article`） |
 | 编译 | 新概念 → `concepts/` 或并入既有 synthesis；系列 → 一张 synthesis 地图 + 必要时 entity |
-| 样例 | `raw/articles/yugasun-agi-roadmap-*.md` → `synthesis/agi-roadmap-engineering-knowledge-map.md` |
+| 样例 | `raw/articles/gardening-*.md` → `synthesis/balcony-garden.md` |
 
 ### PDF（`pdf`）
 
@@ -26,7 +26,7 @@
 | 抓取 | 提取可读文本；保留页码/章节标题；不改写观点 |
 | 必填 | `source_type: pdf`；正文注明资产相对路径 |
 | 编译 | 并入相关 synthesis / entity；决策点可进 `comparisons/` |
-| 样例 | `raw/notes/2026-q2-product-review-and-outlook.md` |
+| 样例 | `raw/notes/planting-calendar.md` |
 
 ---
 
@@ -51,7 +51,7 @@
 | 追溯 | inventory 中保留原始文件路径与 SHA-256；不必整库复制 assistant 全文 |
 | 必填 | `source_type: chat-export` |
 | 编译 | 主题进 synthesis/entity；覆盖缺口进 `queries/` |
-| 样例 | `raw/transcripts/codex-user-prompts-2026-03-19-to-2026-07-09.md` |
+| 样例 | `raw/transcripts/garden-questions.md` |
 
 ---
 
@@ -82,8 +82,8 @@
 
 ## 编译后检查清单
 
-1. 知识页 `sources` 指向 raw 路径  
-2. 更新 `index.md` 触达条目  
-3. 追加 `log.md`：`## [YYYY-MM-DD] ingest | ...`  
-4. 扫描同主题级联（勿盲改 10+ 页）  
-5. 新通道首次导入前更新覆盖范围 / 开放问题页  
+1. 知识页 `sources` 指向 raw 路径
+2. 更新 `index.md` 触达条目
+3. 追加 `log.md`：`## [YYYY-MM-DD] ingest | ...`
+4. 扫描同主题级联（勿盲改 10+ 页）
+5. 新通道首次导入前更新覆盖范围 / 开放问题页

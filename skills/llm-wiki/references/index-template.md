@@ -19,7 +19,7 @@
 
 ---
 
-## PersonalWiki 变体（wikilink 列表）
+## 类型目录布局（wikilink 列表）
 
 本仓库现有索引使用分组列表亦可：
 
