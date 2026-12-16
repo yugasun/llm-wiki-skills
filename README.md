@@ -78,7 +78,7 @@ Once installed, the skill enables these workflows:
 | **Ingest** | `加入 wiki：https://example.com/article` | Fetches content → saves to `raw/` → synthesizes linked page |
 | **Query** | `关于 transformers 我知道什么` | Searches accumulated pages, compiles answer with sources |
 | **Lint** | `lint wiki` | Runs `lint-wiki.sh` + heuristic checks (links, orphans, frontmatter) |
-| **Visualize** | `可视化：阳台种植指南` | [Build an interactive reading guide](skills/llm-wiki/references/visualize.md) with source hashes and incremental updates. Optional renderer requires Archify, Python 3.9+, Node.js 18+ and Chrome. |
+| **Visualize** | `可视化：温度数据流向哪里？` | [Choose a source-backed view](skills/llm-wiki/references/visualize.md) with source hashes and incremental updates. Optional renderer requires Archify, Python 3.9+, Node.js 18+ and Chrome. |
 | **Weekly review** | `本周回顾` | Conflicts, open questions, high-frequency missing pages |
 | **Orient** | `orient my wiki` | Reads schema, index, and recent log before any operation |
 
@@ -108,9 +108,24 @@ bash skills/llm-wiki/scripts/lint-wiki.sh ~/wiki
 
 The skill resolves wiki root in order: explicit path > `WIKI_PATH` env > `~/.llm-wiki` > current directory with required files > `~/wiki`
 
+## One wiki, five views
+
+Try the [fictional weather station](examples/weather) from the repository root. Read the same notes as a guided sequence (`read`), trace measurements to consumers (`flow`), inspect ownership (`tree`), review a simulated incident (`history`), or explain why missing data differs from zero (`answer`).
+
+The agent selects a view and writes a source-backed topic specification. The CLI suggests a starting point from keywords. It compiles an existing specification and checks for changed evidence. Set `ARCHIFY_HOME` to the trusted Archify directory containing `bin/archify.mjs` before rendering.
+
+```bash
+V=skills/llm-wiki/scripts/visualize.py
+python3 "$V" --suggest "温度数据流向哪里？"
+python3 "$V" --wiki examples/weather flow
+python3 "$V" --wiki examples/weather flow --check
+```
+
+Open `examples/weather/visuals/flow/preview/guide.html` and its evidence companion `_sources.html`. Keep previews local. They contain source excerpts.
+
 ## Prerequisites
 
-- **Node.js 18+** — only for `npx`-based install
+- **Node.js 18+** — for `npx` installation or optional Archify rendering
 - Any SKILL.md-compatible agent: Claude Code, GitHub Copilot, Codex, etc.
 
 ## References

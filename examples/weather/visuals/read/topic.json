@@ -1,0 +1,73 @@
+{
+  "title": "气象站阅读指南",
+  "steps": [
+    {
+      "id": "devices",
+      "label": "观测设备",
+      "question": "谁在测量？",
+      "note": "先认识采集端。",
+      "card": {
+        "dot": "cyan",
+        "title": "观测设备",
+        "items": [
+          "温度计",
+          "雨量计"
+        ]
+      },
+      "sources": [
+        {
+          "path": "concepts/weather.md",
+          "heading": "观测设备"
+        }
+      ]
+    },
+    {
+      "id": "service",
+      "label": "数据服务",
+      "question": "读数去哪儿？",
+      "note": "观察校验后的两条去向。",
+      "card": {
+        "dot": "cyan",
+        "title": "数据服务",
+        "items": [
+          "有效数据上看板",
+          "异常数据进入复核队列"
+        ]
+      },
+      "sources": [
+        {
+          "path": "concepts/weather.md",
+          "heading": "数据服务"
+        }
+      ],
+      "via": {
+        "path": "index.md",
+        "contains": "建议先读"
+      }
+    },
+    {
+      "id": "gap",
+      "label": "缺测处理",
+      "question": "缺测时怎么办？",
+      "note": "理解空白与零度的差别。",
+      "card": {
+        "dot": "cyan",
+        "title": "缺测处理",
+        "items": [
+          "核查设备",
+          "再决定是否补录"
+        ]
+      },
+      "sources": [
+        {
+          "path": "concepts/weather.md",
+          "heading": "缺测处理"
+        }
+      ],
+      "via": {
+        "path": "index.md",
+        "contains": "建议先读"
+      }
+    }
+  ]
+}

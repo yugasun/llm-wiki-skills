@@ -19,3 +19,8 @@ npm-debug.log*
 .agents/
 .claude/
 skills-lock.json
+# Local build outputs for runnable examples
+/examples/**/visuals/*/preview/
+/examples/**/visuals/*/guide.*
+/examples/**/visuals/*/sources.json
+__pycache__/

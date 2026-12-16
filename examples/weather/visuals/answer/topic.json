@@ -1,0 +1,35 @@
+{
+  "title": "为什么缺测不能填零？",
+  "scope": "校园气象站 · 示例数据",
+  "answer": "零度是有效的观测值。缺测表示没有有效读数，自动填零会让读者误以为当时测到了零度。",
+  "sources": [
+    {
+      "path": "concepts/weather.md",
+      "heading": "缺测处理"
+    }
+  ],
+  "panels": [
+    {
+      "id": "route",
+      "title": "看板能收到什么？",
+      "body": "校验器把有效读数送往看板，把异常值留给值班员复核。看板只展示通过检查的数据。",
+      "sources": [
+        {
+          "path": "concepts/weather.md",
+          "heading": "数据服务"
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "title": "发现空白时怎么做？",
+      "body": "- [ ] 保留缺测区间。\n- [ ] 核查设备和复核队列。\n- [ ] 根据核查结果决定是否补录。",
+      "sources": [
+        {
+          "path": "concepts/weather.md",
+          "heading": "缺测处理"
+        }
+      ]
+    }
+  ]
+}

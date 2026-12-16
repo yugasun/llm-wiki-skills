@@ -78,7 +78,7 @@ llm-wiki-skills/
 | **摄取** | `加入 wiki：https://example.com/article` | 抓取内容 → 保存至 `raw/` → 合成链接页面 |
 | **查询** | `关于 transformers 我知道什么` | 搜索积累的页面，整合答案并标注来源 |
 | **检查** | `lint wiki` | 运行 `lint-wiki.sh` + 启发式检查 |
-| **可视化** | `可视化：阳台种植指南` | [生成可追溯、可增量更新的交互导读图](skills/llm-wiki/references/visualize.md)。按需使用 Archify、Python 3.9+、Node.js 18+ 和 Chrome。 |
+| **可视化** | `可视化：温度数据流向哪里？` | [生成可追溯、可增量更新的交互视图](skills/llm-wiki/references/visualize.md)。按需使用 Archify、Python 3.9+、Node.js 18+ 和 Chrome。 |
 | **周回顾** | `本周回顾` | 冲突、开放问题、高频未建页概念 |
 | **定向** | `orient my wiki` | 在任何 Wiki 操作前读取 schema、index 和最近日志 |
 
@@ -108,9 +108,24 @@ bash skills/llm-wiki/scripts/lint-wiki.sh ~/wiki
 
 Wiki 根目录解析顺序：显式路径 > `WIKI_PATH` > `~/.llm-wiki` > 包含必要文件的当前目录 > `~/wiki`
 
+## 一份资料，五种视图
+
+从仓库根目录试用[虚构的校园气象站](examples/weather)。同一篇笔记可按阅读顺序导览（read），追踪读数流向（flow），了解设备归属（tree），复盘缺测演练（history），或解释为什么缺测不能填零（answer）。
+
+Agent 根据问题和证据选择视图并编写主题配置。CLI 按关键词推荐起点，编译已有配置并检查来源变化。渲染前将 `ARCHIFY_HOME` 设为包含 `bin/archify.mjs` 的可信 Archify 核心目录。
+
+```bash
+V=skills/llm-wiki/scripts/visualize.py
+python3 "$V" --suggest "温度数据流向哪里？"
+python3 "$V" --wiki examples/weather flow
+python3 "$V" --wiki examples/weather flow --check
+```
+
+打开 `examples/weather/visuals/flow/preview/guide.html` 查看成品，打开同目录的 `_sources.html` 核对来源。预览包含原文，默认仅本地使用。
+
 ## 前置要求
 
-- **Node.js 18+** — 仅用于 `npx` 安装方式
+- **Node.js 18+** — 用于 `npx` 安装或可选的 Archify 渲染
 - 任意兼容 SKILL.md 的 Agent：Claude Code、GitHub Copilot、Codex 等
 
 ## 参考链接

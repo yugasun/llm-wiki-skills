@@ -3,7 +3,7 @@ name: llm-wiki
 description: "构建并维护由 LLM 维护的个人知识库。触发：摄取来源进 wiki、查询 wiki 知识、lint 质量、'加入 wiki'、'关于 X 我知道什么'、'可视化：主题'，或提到 LLM wiki / Karpathy wiki。"
 license: MIT
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
   author: yugasun
   tags: [wiki, knowledge-base, markdown, research, notes, personal-kb, obsidian]
   category: knowledge-management
@@ -26,7 +26,7 @@ Karpathy 核心观点：
 |------|------|
 | `加入 wiki：…` | Ingest |
 | `关于 X 我知道什么` | Query（默认不写文件） |
-| `可视化：<主题>` | [生成或增量更新 Archify 交互导读图](references/visualize.md)，保留节点和阅读顺序的依据 |
+| `可视化：<主题>` | [选择并增量更新 Archify 视图](references/visualize.md)，按问题选择阅读路径、数据流、层级树、时间线或一页解释，逐项追溯来源 |
 | `lint wiki` | Lint（优先跑 `scripts/lint-wiki.sh`） |
 | `本周回顾` / `本月回顾` | 运营回顾，见 [references/ops-loop.md](references/ops-loop.md) |
 

@@ -1,0 +1,55 @@
+{
+  "title": "缺测演练时间线",
+  "evidence": "illustrative",
+  "timezone": "Asia/Shanghai",
+  "events": [
+    {
+      "id": "start",
+      "title": "开始采集",
+      "at": "2026-04-01T09:00:00+08:00",
+      "kind": "change",
+      "sources": [
+        {
+          "path": "concepts/weather.md",
+          "heading": "演练记录"
+        }
+      ]
+    },
+    {
+      "id": "gap",
+      "title": "发现缺测",
+      "at": "2026-04-01T09:10:00+08:00",
+      "kind": "alert",
+      "sources": [
+        {
+          "path": "concepts/weather.md",
+          "heading": "演练记录"
+        }
+      ]
+    },
+    {
+      "id": "recover",
+      "title": "恢复采集",
+      "at": "2026-04-01T09:20:00+08:00",
+      "kind": "recovery",
+      "sources": [
+        {
+          "path": "concepts/weather.md",
+          "heading": "演练记录"
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "title": "完成复核",
+      "at": "2026-04-01T09:30:00+08:00",
+      "kind": "action",
+      "sources": [
+        {
+          "path": "concepts/weather.md",
+          "heading": "演练记录"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "title": "温度数据流向哪里？",
+  "stages": [
+    "采集",
+    "校验",
+    "使用"
+  ],
+  "nodes": [
+    {
+      "id": "sensor",
+      "label": "温度计",
+      "stage": 0,
+      "row": 1,
+      "type": "external",
+      "sources": [
+        {
+          "path": "concepts/weather.md",
+          "heading": "数据服务"
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "label": "校验器",
+      "stage": 1,
+      "row": 1,
+      "type": "backend",
+      "sources": [
+        {
+          "path": "concepts/weather.md",
+          "heading": "数据服务"
+        }
+      ]
+    },
+    {
+      "id": "board",
+      "label": "看板",
+      "stage": 2,
+      "row": 0,
+      "type": "frontend",
+      "sources": [
+        {
+          "path": "concepts/weather.md",
+          "heading": "数据服务"
+        }
+      ]
+    },
+    {
+      "id": "queue",
+      "label": "复核队列",
+      "stage": 2,
+      "row": 2,
+      "type": "messagebus",
+      "sources": [
+        {
+          "path": "concepts/weather.md",
+          "heading": "数据服务"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "sample",
+      "from": "sensor",
+      "to": "verify",
+      "label": "温度读数",
+      "classification": "原始",
+      "source": {
+        "path": "concepts/weather.md",
+        "heading": "数据服务"
+      }
+    },
+    {
+      "id": "valid",
+      "from": "verify",
+      "to": "board",
+      "label": "有效值",
+      "classification": "已验证",
+      "source": {
+        "path": "concepts/weather.md",
+        "heading": "数据服务"
+      }
+    },
+    {
+      "id": "invalid",
+      "from": "verify",
+      "to": "queue",
+      "label": "异常值",
+      "classification": "待核实",
+      "source": {
+        "path": "concepts/weather.md",
+        "heading": "数据服务"
+      }
+    }
+  ]
+}

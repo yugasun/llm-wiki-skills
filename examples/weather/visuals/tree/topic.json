@@ -1,0 +1,75 @@
+{
+  "title": "气象站的组成层级",
+  "nodes": [
+    {
+      "id": "station",
+      "label": "气象站",
+      "sources": [
+        {
+          "path": "concepts/weather.md",
+          "heading": "观测设备"
+        }
+      ]
+    },
+    {
+      "id": "hardware",
+      "label": "观测设备",
+      "sources": [
+        {
+          "path": "concepts/weather.md",
+          "heading": "观测设备"
+        }
+      ],
+      "parent": "station",
+      "via": {
+        "path": "concepts/weather.md",
+        "heading": "观测设备"
+      }
+    },
+    {
+      "id": "services",
+      "label": "数据服务",
+      "sources": [
+        {
+          "path": "concepts/weather.md",
+          "heading": "观测设备"
+        }
+      ],
+      "parent": "station",
+      "via": {
+        "path": "concepts/weather.md",
+        "heading": "观测设备"
+      }
+    },
+    {
+      "id": "temp",
+      "label": "温度计",
+      "sources": [
+        {
+          "path": "concepts/weather.md",
+          "heading": "观测设备"
+        }
+      ],
+      "parent": "hardware",
+      "via": {
+        "path": "concepts/weather.md",
+        "heading": "观测设备"
+      }
+    },
+    {
+      "id": "rain",
+      "label": "雨量计",
+      "sources": [
+        {
+          "path": "concepts/weather.md",
+          "heading": "观测设备"
+        }
+      ],
+      "parent": "hardware",
+      "via": {
+        "path": "concepts/weather.md",
+        "heading": "观测设备"
+      }
+    }
+  ]
+}

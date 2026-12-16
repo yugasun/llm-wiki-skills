@@ -1,7 +1,7 @@
 {
   "name": "llm-wiki",
   "description": "LLM wiki skill packaged for GitHub Copilot / SKILL.md-compatible agents",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "author": {
     "name": "yugasun"
   },
