@@ -10,16 +10,16 @@
 
 这张图由 **llm-wiki 读取自己的技能文档生成**。沿着一篇文章进入知识库的路径，可以看到如何保留原文、编译知识页，再用它查询、生成视图和检查知识缺口。
 
-> 可视化：llm-wiki 如何把文章、笔记和代码仓库变成可查询、可维护的知识库？
+**点击预览图直接体验**，选择「查询」或「可视化」节点即可查看功能说明和原文依据。
 
-<a href="examples/skill/README.md#中文">
+<a href="https://yugasun.github.io/llm-wiki-skills/zh/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="examples/skill/llm-wiki-zh-dark.png">
     <img src="examples/skill/llm-wiki-zh-light.png" alt="文章、笔记和代码仓库经过摄取与编译，形成可查询、可视化和定期回顾的知识页。" width="100%">
   </picture>
 </a>
 
-[查看技能说明](skills/llm-wiki/SKILL.md) · [查看图表配置](visuals/llm-wiki-zh/topic.json) · [运行交互示例](examples/skill/README.md#中文)
+[查看技能说明](skills/llm-wiki/SKILL.md) · [查看图表配置](visuals/llm-wiki-zh/topic.json) · [在线体验交互图 ↗](https://yugasun.github.io/llm-wiki-skills/zh/)
 
 ## 功能特性
 
@@ -123,7 +123,7 @@ bash skills/llm-wiki/scripts/lint-wiki.sh ~/wiki
 
 Wiki 根目录解析顺序：显式路径 > `WIKI_PATH` > `~/.llm-wiki` > 包含必要文件的当前目录 > `~/wiki`
 
-## 复现上面的功能图
+## 在本地重新生成示例（可选）
 
 在本仓库根目录运行。将 `ARCHIFY_HOME` 设为包含 `bin/archify.mjs` 的可信 Archify 安装目录。示例直接读取公开的技能文档和参考资料，无需准备个人知识库。
 
