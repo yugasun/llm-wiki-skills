@@ -1,0 +1,228 @@
+{
+  "kind": "dataflow",
+  "locale": "en",
+  "title": "How llm-wiki works",
+  "stages": [
+    "Collect",
+    "Ingest",
+    "Compile",
+    "Use & review"
+  ],
+  "nodes": [
+    {
+      "id": "docs",
+      "stage": 0,
+      "row": 0,
+      "type": "cloud",
+      "label": "Articles & PDFs",
+      "sublabel": "URLs and files",
+      "note": "Keep the source URL for web pages and page numbers for documents.",
+      "sources": [
+        {
+          "path": "skills/llm-wiki/references/source-adapters.md",
+          "heading": "1. 博客 / 文章 / PDF（优先级最高）"
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "stage": 0,
+      "row": 1,
+      "type": "frontend",
+      "label": "Notes & chats",
+      "sublabel": "Inbox and exports",
+      "note": "Capture a thought in the inbox. Ingest it when there is enough context for a page.",
+      "sources": [
+        {
+          "path": "skills/llm-wiki/references/source-adapters.md",
+          "heading": "2. 日常随手记 / 对话导出"
+        }
+      ]
+    },
+    {
+      "id": "repos",
+      "stage": 0,
+      "row": 2,
+      "type": "external",
+      "label": "Git repos",
+      "sublabel": "Project history",
+      "note": "Use repository documentation and commits to ground a project page.",
+      "sources": [
+        {
+          "path": "skills/llm-wiki/references/source-adapters.md",
+          "heading": "3. Git / 项目仓库（`git`）"
+        }
+      ]
+    },
+    {
+      "id": "raw",
+      "stage": 1,
+      "row": 1,
+      "type": "database",
+      "label": "Save sources",
+      "sublabel": "raw/",
+      "note": "Ask the agent to ingest a source. It saves a dated record before updating the wiki.",
+      "sources": [
+        {
+          "path": "skills/llm-wiki/SKILL.md",
+          "heading": "Ingest"
+        }
+      ]
+    },
+    {
+      "id": "pages",
+      "stage": 2,
+      "row": 1,
+      "type": "backend",
+      "label": "Link pages",
+      "sublabel": "Markdown + index",
+      "note": "Connect new findings to existing pages. Update the index and record what changed in the log.",
+      "sources": [
+        {
+          "path": "skills/llm-wiki/SKILL.md",
+          "heading": "Architecture"
+        },
+        {
+          "path": "skills/llm-wiki/SKILL.md",
+          "heading": "Ingest"
+        }
+      ]
+    },
+    {
+      "id": "query",
+      "stage": 3,
+      "row": 0,
+      "type": "frontend",
+      "label": "Ask",
+      "sublabel": "Cited answers",
+      "note": "Ask “What do I know about this topic?” The agent reads relevant pages. It writes a file only if asked to archive the answer.",
+      "sources": [
+        {
+          "path": "skills/llm-wiki/SKILL.md",
+          "heading": "Query"
+        }
+      ]
+    },
+    {
+      "id": "visual",
+      "stage": 3,
+      "row": 1,
+      "type": "cloud",
+      "label": "Visualize",
+      "sublabel": "Five views",
+      "note": "Choose a reading path, data flow, hierarchy, timeline or explainer. Open the evidence behind each claim and review changes before rebuilding.",
+      "sources": [
+        {
+          "path": "skills/llm-wiki/references/visualize.md",
+          "heading": "选图"
+        },
+        {
+          "path": "skills/llm-wiki/references/visualize.md",
+          "heading": "生成与更新"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "stage": 3,
+      "row": 2,
+      "type": "security",
+      "label": "Maintain",
+      "sublabel": "Lint and review",
+      "note": "Run lint wiki for broken links. Review open questions weekly and update coverage monthly.",
+      "sources": [
+        {
+          "path": "skills/llm-wiki/references/ops-loop.md",
+          "heading": "口令"
+        },
+        {
+          "path": "skills/llm-wiki/SKILL.md",
+          "heading": "Lint"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "docs-raw",
+      "from": "docs",
+      "to": "raw",
+      "label": "Text",
+      "source": {
+        "path": "skills/llm-wiki/references/source-adapters.md",
+        "heading": "1. 博客 / 文章 / PDF（优先级最高）"
+      },
+      "variant": "default"
+    },
+    {
+      "id": "notes-raw",
+      "from": "notes",
+      "to": "raw",
+      "label": "Notes",
+      "source": {
+        "path": "skills/llm-wiki/references/source-adapters.md",
+        "heading": "2. 日常随手记 / 对话导出"
+      },
+      "variant": "emphasis"
+    },
+    {
+      "id": "repos-raw",
+      "from": "repos",
+      "to": "raw",
+      "label": "Changes",
+      "source": {
+        "path": "skills/llm-wiki/references/source-adapters.md",
+        "heading": "3. Git / 项目仓库（`git`）"
+      },
+      "variant": "default"
+    },
+    {
+      "id": "raw-pages",
+      "from": "raw",
+      "to": "pages",
+      "label": "Evidence",
+      "source": {
+        "path": "skills/llm-wiki/SKILL.md",
+        "heading": "Ingest"
+      },
+      "variant": "emphasis"
+    },
+    {
+      "id": "pages-query",
+      "from": "pages",
+      "to": "query",
+      "label": "Passages",
+      "source": {
+        "path": "skills/llm-wiki/SKILL.md",
+        "heading": "Query"
+      },
+      "variant": "default"
+    },
+    {
+      "id": "pages-visual",
+      "from": "pages",
+      "to": "visual",
+      "label": "Relations",
+      "source": {
+        "path": "skills/llm-wiki/references/visualize.md",
+        "heading": "选图"
+      },
+      "variant": "emphasis"
+    },
+    {
+      "id": "pages-review",
+      "from": "pages",
+      "to": "review",
+      "label": "Links",
+      "source": {
+        "path": "skills/llm-wiki/references/ops-loop.md",
+        "heading": "口令"
+      },
+      "variant": "default"
+    }
+  ],
+  "viewBox": [
+    860,
+    512
+  ]
+}

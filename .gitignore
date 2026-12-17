@@ -24,3 +24,8 @@ skills-lock.json
 /examples/**/visuals/*/guide.*
 /examples/**/visuals/*/sources.json
 __pycache__/
+
+# Skill self-demo builds use the repository as their evidence root
+/visuals/*/preview/
+/visuals/*/guide.*.json
+/visuals/*/sources.json

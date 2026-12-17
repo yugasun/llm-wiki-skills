@@ -1,0 +1,228 @@
+{
+  "kind": "dataflow",
+  "locale": "zh-CN",
+  "title": "llm-wiki 如何把资料变成可用的知识？",
+  "stages": [
+    "收集",
+    "摄取",
+    "编译",
+    "使用与维护"
+  ],
+  "nodes": [
+    {
+      "id": "docs",
+      "stage": 0,
+      "row": 0,
+      "type": "cloud",
+      "label": "文章与 PDF",
+      "sublabel": "网址与文件",
+      "note": "网页保留来源网址，PDF 保留页码与章节，方便回查。",
+      "sources": [
+        {
+          "path": "skills/llm-wiki/references/source-adapters.md",
+          "heading": "1. 博客 / 文章 / PDF（优先级最高）"
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "stage": 0,
+      "row": 1,
+      "type": "frontend",
+      "label": "笔记与对话",
+      "sublabel": "随手记与导出",
+      "note": "用收件箱暂存零散想法。积累到能说明一个问题时，再编译进知识页。",
+      "sources": [
+        {
+          "path": "skills/llm-wiki/references/source-adapters.md",
+          "heading": "2. 日常随手记 / 对话导出"
+        }
+      ]
+    },
+    {
+      "id": "repos",
+      "stage": 0,
+      "row": 2,
+      "type": "external",
+      "label": "代码仓库",
+      "sublabel": "项目与变更",
+      "note": "从 README、变更记录和关键提交提炼项目页，保留版本依据。",
+      "sources": [
+        {
+          "path": "skills/llm-wiki/references/source-adapters.md",
+          "heading": "3. Git / 项目仓库（`git`）"
+        }
+      ]
+    },
+    {
+      "id": "raw",
+      "stage": 1,
+      "row": 1,
+      "type": "database",
+      "label": "保留原始资料",
+      "sublabel": "raw/",
+      "note": "用「加入 wiki」摄取资料。先保存可追溯的来源记录，再更新知识页。",
+      "sources": [
+        {
+          "path": "skills/llm-wiki/SKILL.md",
+          "heading": "Ingest"
+        }
+      ]
+    },
+    {
+      "id": "pages",
+      "stage": 2,
+      "row": 1,
+      "type": "backend",
+      "label": "编译知识页",
+      "sublabel": "Markdown 与索引",
+      "note": "将新事实并入已有主题，建立双向可查的链接，维护 index.md 和 log.md。",
+      "sources": [
+        {
+          "path": "skills/llm-wiki/SKILL.md",
+          "heading": "Architecture"
+        },
+        {
+          "path": "skills/llm-wiki/SKILL.md",
+          "heading": "Ingest"
+        }
+      ]
+    },
+    {
+      "id": "query",
+      "stage": 3,
+      "row": 0,
+      "type": "frontend",
+      "label": "查询",
+      "sublabel": "带出处的回答",
+      "note": "输入「关于 X 我知道什么」。Agent 从索引定位知识页，在对话中引用出处。只有要求归档时才写文件。",
+      "sources": [
+        {
+          "path": "skills/llm-wiki/SKILL.md",
+          "heading": "Query"
+        }
+      ]
+    },
+    {
+      "id": "visual",
+      "stage": 3,
+      "row": 1,
+      "type": "cloud",
+      "label": "可视化",
+      "sublabel": "五种交互视图",
+      "note": "输入「可视化：主题」。按问题生成导读、数据流、层级树、时间线或一页解释。来源变化后先复核，再更新。",
+      "sources": [
+        {
+          "path": "skills/llm-wiki/references/visualize.md",
+          "heading": "选图"
+        },
+        {
+          "path": "skills/llm-wiki/references/visualize.md",
+          "heading": "生成与更新"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "stage": 3,
+      "row": 2,
+      "type": "security",
+      "label": "检查与回顾",
+      "sublabel": "查漏与周月回顾",
+      "note": "用 lint wiki 检查断链。周回顾处理冲突和缺口，月回顾更新工作地图和覆盖范围。",
+      "sources": [
+        {
+          "path": "skills/llm-wiki/references/ops-loop.md",
+          "heading": "口令"
+        },
+        {
+          "path": "skills/llm-wiki/SKILL.md",
+          "heading": "Lint"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "docs-raw",
+      "from": "docs",
+      "to": "raw",
+      "label": "正文",
+      "source": {
+        "path": "skills/llm-wiki/references/source-adapters.md",
+        "heading": "1. 博客 / 文章 / PDF（优先级最高）"
+      },
+      "variant": "default"
+    },
+    {
+      "id": "notes-raw",
+      "from": "notes",
+      "to": "raw",
+      "label": "摘录",
+      "source": {
+        "path": "skills/llm-wiki/references/source-adapters.md",
+        "heading": "2. 日常随手记 / 对话导出"
+      },
+      "variant": "emphasis"
+    },
+    {
+      "id": "repos-raw",
+      "from": "repos",
+      "to": "raw",
+      "label": "变更",
+      "source": {
+        "path": "skills/llm-wiki/references/source-adapters.md",
+        "heading": "3. Git / 项目仓库（`git`）"
+      },
+      "variant": "default"
+    },
+    {
+      "id": "raw-pages",
+      "from": "raw",
+      "to": "pages",
+      "label": "来源依据",
+      "source": {
+        "path": "skills/llm-wiki/SKILL.md",
+        "heading": "Ingest"
+      },
+      "variant": "emphasis"
+    },
+    {
+      "id": "pages-query",
+      "from": "pages",
+      "to": "query",
+      "label": "引用段落",
+      "source": {
+        "path": "skills/llm-wiki/SKILL.md",
+        "heading": "Query"
+      },
+      "variant": "default"
+    },
+    {
+      "id": "pages-visual",
+      "from": "pages",
+      "to": "visual",
+      "label": "知识关系",
+      "source": {
+        "path": "skills/llm-wiki/references/visualize.md",
+        "heading": "选图"
+      },
+      "variant": "emphasis"
+    },
+    {
+      "id": "pages-review",
+      "from": "pages",
+      "to": "review",
+      "label": "链接",
+      "source": {
+        "path": "skills/llm-wiki/references/ops-loop.md",
+        "heading": "口令"
+      },
+      "variant": "default"
+    }
+  ],
+  "viewBox": [
+    860,
+    512
+  ]
+}

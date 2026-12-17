@@ -6,18 +6,20 @@
 
 [![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-### 同一篇知识页，两种读法
+## llm-wiki 如何工作？
 
-> 可视化：一条观鸟记录如何变成带出处的回答和辨识指南？
+这张图由 **llm-wiki 读取自己的技能文档生成**。沿着一篇文章进入知识库的路径，可以看到如何保留原文、编译知识页，再用它查询、生成视图和检查知识缺口。
 
-<a href="examples/notes/README.md#中文">
+> 可视化：llm-wiki 如何把文章、笔记和代码仓库变成可查询、可维护的知识库？
+
+<a href="examples/skill/README.md#中文">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="examples/notes/birding-zh-dark.png">
-    <img src="examples/notes/birding-zh-light.png" alt="野外笔记和物种手册经编辑核实后写入知识页，再复用为有出处的回答和辨识指南。" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="examples/skill/llm-wiki-zh-dark.png">
+    <img src="examples/skill/llm-wiki-zh-light.png" alt="文章、笔记和代码仓库经过摄取与编译，形成可查询、可视化和定期回顾的知识页。" width="100%">
   </picture>
 </a>
 
-[查看示例笔记](examples/notes/concepts/guide.md#观察记录) · [图表配置](examples/notes/visuals/birding-zh/topic.json) · [在本地打开交互版](examples/notes/README.md#中文)
+[查看技能说明](skills/llm-wiki/SKILL.md) · [查看图表配置](visuals/llm-wiki-zh/topic.json) · [运行交互示例](examples/skill/README.md#中文)
 
 ## 功能特性
 
@@ -91,7 +93,7 @@ llm-wiki-skills/
 | **摄取** | `加入 wiki：https://example.com/article` | 抓取内容 → 保存至 `raw/` → 合成链接页面 |
 | **查询** | `关于 transformers 我知道什么` | 搜索积累的页面，整合答案并标注来源 |
 | **检查** | `lint wiki` | 运行 `lint-wiki.sh` + 启发式检查 |
-| **可视化** | `可视化：温度数据流向哪里？` | [生成可追溯、可增量更新的交互视图](skills/llm-wiki/references/visualize.md)。按需使用 Archify、Python 3.9+、Node.js 18+ 和 Chrome。 |
+| **可视化** | `可视化：llm-wiki 的知识流向` | [生成可追溯、可增量更新的交互视图](skills/llm-wiki/references/visualize.md)。按需使用 Archify、Python 3.9+、Node.js 18+ 和 Chrome。 |
 | **周回顾** | `本周回顾` | 冲突、开放问题、高频未建页概念 |
 | **定向** | `orient my wiki` | 在任何 Wiki 操作前读取 schema、index 和最近日志 |
 
@@ -121,20 +123,17 @@ bash skills/llm-wiki/scripts/lint-wiki.sh ~/wiki
 
 Wiki 根目录解析顺序：显式路径 > `WIKI_PATH` > `~/.llm-wiki` > 包含必要文件的当前目录 > `~/wiki`
 
-## 一份资料，五种视图
+## 复现上面的功能图
 
-从仓库根目录试用[虚构的校园气象站](examples/weather)。同一篇笔记可按阅读顺序导览（read），追踪读数流向（flow），了解设备归属（tree），复盘缺测演练（history），或解释为什么缺测不能填零（answer）。
-
-Agent 根据问题和证据选择视图并编写主题配置。CLI 按关键词推荐起点，编译已有配置并检查来源变化。渲染前将 `ARCHIFY_HOME` 设为包含 `bin/archify.mjs` 的可信 Archify 核心目录。
+在本仓库根目录运行。将 `ARCHIFY_HOME` 设为包含 `bin/archify.mjs` 的可信 Archify 安装目录。示例直接读取公开的技能文档和参考资料，无需准备个人知识库。
 
 ```bash
 V=skills/llm-wiki/scripts/visualize.py
-python3 "$V" --suggest "温度数据流向哪里？"
-python3 "$V" --wiki examples/weather flow
-python3 "$V" --wiki examples/weather flow --check
+python3 "$V" --wiki . llm-wiki-zh
+python3 "$V" --wiki . llm-wiki-zh --check
 ```
 
-打开 `examples/weather/visuals/flow/preview/guide.html` 查看成品，打开同目录的 `_sources.html` 核对来源。预览包含原文，默认仅本地使用。
+打开 `visuals/llm-wiki-zh/preview/guide.html`。点击「查询」了解索引如何定位知识页，再点「来源与关系」核对每条连线。另有[五种视图的示例配置](examples/weather)，涵盖阅读路径、数据流、层级树、时间线和一页解释。
 
 ## 前置要求
 
