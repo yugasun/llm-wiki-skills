@@ -6,6 +6,19 @@
 
 [![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+### 同一篇知识页，两种读法
+
+> 可视化：一条观鸟记录如何变成带出处的回答和辨识指南？
+
+<a href="examples/notes/README.md#中文">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="examples/notes/birding-zh-dark.png">
+    <img src="examples/notes/birding-zh-light.png" alt="野外笔记和物种手册经编辑核实后写入知识页，再复用为有出处的回答和辨识指南。" width="100%">
+  </picture>
+</a>
+
+[查看示例笔记](examples/notes/concepts/guide.md#观察记录) · [图表配置](examples/notes/visuals/birding-zh/topic.json) · [在本地打开交互版](examples/notes/README.md#中文)
+
 ## 功能特性
 
 - **多平台支持**：支持 Claude Code、GitHub Copilot、Codex 及其他兼容 SKILL.md 的 Agent

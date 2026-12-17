@@ -21,7 +21,11 @@ class ViewTests(unittest.TestCase):
         self.home = Path(temp.name)
         self.wiki = self.home / 'example wiki'
         shutil.copytree(
-            EXAMPLE, self.wiki, ignore=shutil.ignore_patterns('guide.*', 'sources.json', 'preview')
+            EXAMPLE,
+            self.wiki,
+            ignore=shutil.ignore_patterns(
+                'guide.*.json', 'guide.archify.md', 'sources.json', 'preview'
+            ),
         )
         self.views = self.wiki / 'visuals'
         self.renderer = self.home / 'renderer'
@@ -91,6 +95,29 @@ console.log('{"status":"pass"}');
             self.assertIn(name + ' 待复核', result)
         for name in ('tree', 'history'):
             self.assertIn(name + ' 无变化', result)
+
+    def test_birding_dataflow(self):
+        notes = ROOT / 'examples/notes'
+        self.wiki = self.home / 'birding'
+        shutil.copytree(
+            notes,
+            self.wiki,
+            ignore=shutil.ignore_patterns(
+                'guide.*.json', 'guide.archify.md', 'sources.json', 'preview'
+            ),
+        )
+        self.views = self.wiki / 'visuals'
+        for name, language in [('birding', 'en'), ('birding-zh', 'zh-CN')]:
+            self.invoke(name)
+            ir = json.loads((self.views / name / 'guide.dataflow.json').read_text())
+            self.assertEqual(language, ir['meta']['locale'])
+            self.assertEqual([860, 512], ir['meta']['viewBox'])
+            self.assertEqual(
+                {'guidebook', 'answer'}, {f['to'] for f in ir['flows'] if f['from'] == 'wiki'}
+            )
+            self.invoke(name, '--check')
+        self.edit('birding', lambda s: s.update(viewBox=[100, 100]))
+        self.invoke('birding', '--check', expected=3)
 
     def test_invalid_shapes(self):
         self.edit('flow', lambda s: s['flows'][0].pop('source'))

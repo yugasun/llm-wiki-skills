@@ -177,6 +177,13 @@ def compile_topic(root, spec):
     elif kind == 'dataflow':
         if not spec['flows']:
             raise ValueError('数据流必须显式指定传递关系')
+        if 'viewBox' in spec:
+            size = spec['viewBox']
+            if not isinstance(size, list) or len(size) != 2 or not all(
+                type(n) in (int, float) and n >= 360 and n < float('inf') for n in size
+            ):
+                raise ValueError('viewBox 需要两个不小于 360 的数值，依次指定宽度和高度')
+            meta['viewBox'] = size
         ir.update(stages=[{'label': s} for s in spec['stages']], nodes=[], flows=[])
         meta['legend'] = spec.get('legend', {'mode': 'hidden'})
         for node in entries:

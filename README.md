@@ -6,6 +6,19 @@
 
 [![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+### One wiki page, two ways to use it
+
+> Visualize the data flow from a bird sighting to a cited answer and a field guide.
+
+<a href="examples/notes/README.md">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="examples/notes/birding-dark.png">
+    <img src="examples/notes/birding-light.png" alt="Field notes and a handbook feed a verified wiki page, which supports both a cited answer and a field guide." width="100%">
+  </picture>
+</a>
+
+[Read the source note](examples/notes/concepts/guide.md) · [Inspect the view spec](examples/notes/visuals/birding/topic.json) · [Run the interactive example](examples/notes/README.md)
+
 ## Features
 
 - **Multi-platform support**: Works with Claude Code, GitHub Copilot, Codex, and other SKILL.md-compatible agents

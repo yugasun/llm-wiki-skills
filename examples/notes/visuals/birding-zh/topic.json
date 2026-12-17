@@ -1,0 +1,158 @@
+{
+  "kind": "dataflow",
+  "locale": "zh-CN",
+  "title": "从野外笔记到观鸟知识库",
+  "stages": [
+    "收集",
+    "核对",
+    "编译",
+    "复用"
+  ],
+  "nodes": [
+    {
+      "id": "notes",
+      "label": "野外笔记",
+      "sublabel": "记录时间与所见",
+      "stage": 0,
+      "row": 0,
+      "type": "frontend",
+      "sources": [
+        {
+          "path": "concepts/guide.md",
+          "heading": "观察记录"
+        }
+      ]
+    },
+    {
+      "id": "book",
+      "label": "物种手册",
+      "sublabel": "查找识别特征",
+      "stage": 0,
+      "row": 2,
+      "type": "database",
+      "sources": [
+        {
+          "path": "concepts/guide.md",
+          "heading": "观察记录"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "label": "编辑核对",
+      "sublabel": "核对物种",
+      "stage": 1,
+      "row": 1,
+      "type": "security",
+      "sources": [
+        {
+          "path": "concepts/guide.md",
+          "heading": "核对物种"
+        }
+      ]
+    },
+    {
+      "id": "wiki",
+      "label": "知识页",
+      "sublabel": "Markdown",
+      "stage": 2,
+      "row": 1,
+      "type": "backend",
+      "sources": [
+        {
+          "path": "concepts/guide.md",
+          "heading": "核对物种"
+        }
+      ]
+    },
+    {
+      "id": "answer",
+      "label": "带引用的回答",
+      "sublabel": "回答观测问题",
+      "stage": 3,
+      "row": 0,
+      "type": "frontend",
+      "sources": [
+        {
+          "path": "concepts/guide.md",
+          "heading": "复用知识"
+        }
+      ]
+    },
+    {
+      "id": "guidebook",
+      "label": "辨识指南",
+      "sublabel": "对照识别特征",
+      "stage": 3,
+      "row": 2,
+      "type": "cloud",
+      "sources": [
+        {
+          "path": "concepts/guide.md",
+          "heading": "复用知识"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "notes-review",
+      "from": "notes",
+      "to": "review",
+      "label": "观测记录",
+      "variant": "emphasis",
+      "source": {
+        "path": "concepts/guide.md",
+        "heading": "观察记录"
+      }
+    },
+    {
+      "id": "book-review",
+      "from": "book",
+      "to": "review",
+      "label": "识别特征",
+      "variant": "default",
+      "source": {
+        "path": "concepts/guide.md",
+        "heading": "观察记录"
+      }
+    },
+    {
+      "id": "review-wiki",
+      "from": "review",
+      "to": "wiki",
+      "label": "已核实结论",
+      "variant": "emphasis",
+      "source": {
+        "path": "concepts/guide.md",
+        "heading": "核对物种"
+      }
+    },
+    {
+      "id": "wiki-answer",
+      "from": "wiki",
+      "to": "answer",
+      "label": "引用段落",
+      "variant": "emphasis",
+      "source": {
+        "path": "concepts/guide.md",
+        "heading": "复用知识"
+      }
+    },
+    {
+      "id": "wiki-guidebook",
+      "from": "wiki",
+      "to": "guidebook",
+      "label": "辨识要点",
+      "variant": "default",
+      "source": {
+        "path": "concepts/guide.md",
+        "heading": "复用知识"
+      }
+    }
+  ],
+  "viewBox": [
+    860,
+    512
+  ]
+}

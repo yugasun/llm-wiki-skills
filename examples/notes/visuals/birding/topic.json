@@ -1,0 +1,158 @@
+{
+  "kind": "dataflow",
+  "locale": "en",
+  "title": "From field notes to a birding wiki",
+  "stages": [
+    "Collect",
+    "Verify",
+    "Compile",
+    "Reuse"
+  ],
+  "nodes": [
+    {
+      "id": "notes",
+      "label": "Field notes",
+      "sublabel": "Dated sightings",
+      "stage": 0,
+      "row": 0,
+      "type": "frontend",
+      "sources": [
+        {
+          "path": "concepts/guide.md",
+          "heading": "Field notes"
+        }
+      ]
+    },
+    {
+      "id": "book",
+      "label": "Handbook",
+      "sublabel": "Field marks",
+      "stage": 0,
+      "row": 2,
+      "type": "database",
+      "sources": [
+        {
+          "path": "concepts/guide.md",
+          "heading": "Field notes"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "label": "Editor",
+      "sublabel": "Check identity",
+      "stage": 1,
+      "row": 1,
+      "type": "security",
+      "sources": [
+        {
+          "path": "concepts/guide.md",
+          "heading": "Review"
+        }
+      ]
+    },
+    {
+      "id": "wiki",
+      "label": "Wiki page",
+      "sublabel": "Markdown",
+      "stage": 2,
+      "row": 1,
+      "type": "backend",
+      "sources": [
+        {
+          "path": "concepts/guide.md",
+          "heading": "Review"
+        }
+      ]
+    },
+    {
+      "id": "answer",
+      "label": "Cited answer",
+      "sublabel": "Ask a question",
+      "stage": 3,
+      "row": 0,
+      "type": "frontend",
+      "sources": [
+        {
+          "path": "concepts/guide.md",
+          "heading": "Reuse"
+        }
+      ]
+    },
+    {
+      "id": "guidebook",
+      "label": "Field guide",
+      "sublabel": "Compare species",
+      "stage": 3,
+      "row": 2,
+      "type": "cloud",
+      "sources": [
+        {
+          "path": "concepts/guide.md",
+          "heading": "Reuse"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "notes-review",
+      "from": "notes",
+      "to": "review",
+      "label": "Sightings",
+      "variant": "emphasis",
+      "source": {
+        "path": "concepts/guide.md",
+        "heading": "Field notes"
+      }
+    },
+    {
+      "id": "book-review",
+      "from": "book",
+      "to": "review",
+      "label": "Traits",
+      "variant": "default",
+      "source": {
+        "path": "concepts/guide.md",
+        "heading": "Field notes"
+      }
+    },
+    {
+      "id": "review-wiki",
+      "from": "review",
+      "to": "wiki",
+      "label": "Verified claims",
+      "variant": "emphasis",
+      "source": {
+        "path": "concepts/guide.md",
+        "heading": "Review"
+      }
+    },
+    {
+      "id": "wiki-answer",
+      "from": "wiki",
+      "to": "answer",
+      "label": "Passages",
+      "variant": "emphasis",
+      "source": {
+        "path": "concepts/guide.md",
+        "heading": "Reuse"
+      }
+    },
+    {
+      "id": "wiki-guidebook",
+      "from": "wiki",
+      "to": "guidebook",
+      "label": "Field marks",
+      "variant": "default",
+      "source": {
+        "path": "concepts/guide.md",
+        "heading": "Reuse"
+      }
+    }
+  ],
+  "viewBox": [
+    860,
+    512
+  ]
+}

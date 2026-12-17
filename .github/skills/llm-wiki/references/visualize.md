@@ -37,7 +37,7 @@ python3 "$V" --suggest "温度数据流向哪里？"
 heading 选中完整二级标题到下一同级或一级标题之前，contains 选中一行。via 和 source 均为单个选择器。以下字段名按 JSON 原样使用。
 
 - **workflow** 用 steps。每步填 id、label、question、note、sources 和 card（如 `{"dot":"cyan","title":"采集","items":["温度","雨量"]}`）。从第二步开始用 via 说明为何接在上一步后。可指定 type、顶层 legend。箭头只表示建议阅读顺序。
-- **dataflow** 用 stages（阶段名数组）、nodes 和 flows。节点填 id、label、type（例如 backend）、从 0 开始的 stage 和 row、sources。可加 sublabel、note。每条流填 id、from、to、label、source，可加 classification、variant。显式写分支和汇合，图形路由坐标 via 与来源字段 source 分开。
+- **dataflow** 用 stages（阶段名数组）、nodes 和 flows。可选顶层 `viewBox: [1080, 520]` 调整画布宽高（各项至少 360，须容纳全部阶段）。节点填 id、label、type（例如 backend）、从 0 开始的 stage 和 row、sources。可加 sublabel、note。每条流填 id、from、to、label、source，可加 classification、variant。显式写分支和汇合，图形路由坐标 via 与来源字段 source 分开。
 - **tree** 用 nodes。填 id、label、sources，可加 sublabel。根节点省略 parent，其余节点填写 parent 和 via。
 - **timeline** 用 events。顶层 evidence 取 observed 或 illustrative，可加 timezone 和 lanes。事件填 id、title、at（如 2026-04-01T09:10:00+08:00）、sources，可加 detail、lane、kind。只有日期时不要擅自补零点，用其他方式概述。
 - **explainer** 顶层填 scope、answer、结论的 sources 和 panels。每个面板填 id、title、body、sources，保留 answer 作为结论 ID。body 可写 Markdown 正文、表格或任务清单。脚本按引用位置去重并插入原生来源编号。不要把未经核对的原文拼成指令。
