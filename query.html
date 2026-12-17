@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ask · Wiki</title>
+<style>body{background:#f2f7fa;color:#163044;max-width:800px;margin:5vh auto;padding:0 5vw;font:16px/1.8 system-ui;overflow-wrap:anywhere}
+a,small{color:#007579;text-underline-offset:5px}h1{line-height:1.35}
+article{background:white;padding:22px;border-left:4px solid #11998d;font-size:18px}
+section{margin:32px 0}pre{font:inherit;white-space:pre-wrap}</style>
+<nav><a href="index.html">← Overview</a>　<a href="_sources.html">Evidence</a></nav>
+<h1>Ask</h1><article><small>Guide · Ask</small>
+<br>Ask “What do I know about this topic?” The agent reads relevant pages. It writes a file only if asked to archive the answer.</article><h2>Source excerpts</h2><section><a href="https://github.com/yugasun/llm-wiki-skills/blob/951644a8d36893912321bc34f49feba0e5129577/skills/llm-wiki/SKILL.md?plain=1#L146-L180">skills/llm-wiki/SKILL.md · L146–180 ↗</a><pre>## Query
+
+搜索 wiki 并回答。触发示例：
+
+- 「关于 X 我知道什么？」
+- 「总结与 Y 相关的一切」
+- 「基于我的 wiki 比较 A 和 B」
+
+### Steps
+
+1. 读 `index.md` 定位相关文章；有 `SCHEMA.md` 时一并阅读。
+2. 阅读这些文章并综合答案。
+3. **优先 wiki 内容**，而非训练先验。对话中引用：`[文章标题](wiki/topic/article.md)` 或 `[[文章标题]]`（项目根相对路径用于对话；wiki 文件内用相对当前文件的路径 / wikilink）。
+4. 答案输出在对话中。**除非被要求，否则不写文件。**
+
+### Archiving
+
+仅当用户明确要求归档或保存答案到 wiki：
+
+1. 写成新 wiki 页。见 [references/archive-template.md](references/archive-template.md)。把对话中的项目根相对路径改写成文件相对路径（同目录用文件名；跨主题用 `../topic/file.md`）或 `[[wikilink]]`。
+   - Sources：指向答案所引的 **wiki 文章**（不是 raw）。
+   - **无 Raw 字段**。
+   - 文件名反映查询主题，如 `transformer-architectures-overview.md`。
+   - 放在最相关主题目录（或本项目的 `queries/`）。
+2. **始终新建页**。永不把归档问答合并进既有文章。
+3. 更新 `index.md`；Summary 前缀 `[Archived]` 或 `[归档]`。
+4. 追加 `log.md`：
+
+   ```text
+   ## [YYYY-MM-DD] query | Archived: &lt;page title&gt;
+   ```
+
+不要归档琐碎查询。
+
+---</pre></section>
+<a href="index.html">Overview ↑</a></html>

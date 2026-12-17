@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>编译知识页 · Wiki</title>
+<style>body{background:#f2f7fa;color:#163044;max-width:800px;margin:5vh auto;padding:0 5vw;font:16px/1.8 system-ui;overflow-wrap:anywhere}
+a,small{color:#007579;text-underline-offset:5px}h1{line-height:1.35}
+article{background:white;padding:22px;border-left:4px solid #11998d;font-size:18px}
+section{margin:32px 0}pre{font:inherit;white-space:pre-wrap}</style>
+<nav><a href="index.html">← 返回主图</a>　<a href="_sources.html">来源与关系</a></nav>
+<h1>编译知识页</h1><article><small>导读 · 编译知识页</small>
+<br>将新事实并入已有主题，建立双向可查的链接，维护 index.md 和 log.md。</article><h2>原文摘录</h2><section><a href="https://github.com/yugasun/llm-wiki-skills/blob/951644a8d36893912321bc34f49feba0e5129577/skills/llm-wiki/SKILL.md?plain=1#L37-L79">skills/llm-wiki/SKILL.md · L37–79 ↗</a><pre>## Architecture
+
+三层，均在用户项目根（或已解析的 wiki 根）下：
+
+**raw/** — 不可变来源（`inbox/` 除外可移动）。类型布局推荐子目录：`inbox/` `articles/` `papers/` `transcripts/` `notes/` `git/` `lark/` `mail/` `meeting/` `assets/`。
+
+**编译知识层** — 你拥有完整写权限。两种兼容布局（以既有 `SCHEMA.md` / 目录为准，勿强行迁移）：
+
+1. **主题布局**（与参考仓库一致）：`wiki/&lt;topic&gt;/&lt;article&gt;.md`，仅一层主题子目录。
+2. **类型布局**：`entities/` `concepts/` `comparisons/` `queries/` `synthesis/`，外加 `_archive/`。
+
+特殊文件（在 wiki 根，主题布局下即 `wiki/` 内）：
+
+- `index.md` — 全局索引：每文一行，按主题/类型分组，含链接 + 摘要 + Updated。
+- `log.md` — 追加式操作日志（`## [YYYY-MM-DD] &lt;action&gt; | &lt;主题&gt;`）。
+
+**SCHEMA.md / 本 SKILL.md** — 约定层：结构与工作流规则。沿用目标知识库的目录和文档语言。
+
+模板在相对本文件的 `references/`。确定性脚本：`scripts/init-wiki.sh`、`lint-wiki.sh`、`new-raw.sh`、`rehash-raw.sh`。
+
+### Initialization
+
+默认在**首次 Ingest** 时触发。检查 `raw/` 与编译知识层是否存在；只创建缺失项，永不覆盖已有文件。
+
+可用启动脚本（推荐本技能）：
+
+```bash
+bash &quot;${SKILL_DIR}/scripts/init-wiki.sh&quot; &quot;$WIKI&quot; &quot;$DOMAIN&quot;
+printf &#x27;%s\n&#x27; &quot;$WIKI&quot; &gt; &quot;$HOME/.llm-wiki&quot;
+```
+
+最小手建（主题布局）：
+
+- `raw/`（可含 `.gitkeep`）
+- `wiki/`（可含 `.gitkeep`）
+- `wiki/index.md` — 标题 `# Knowledge Base Index` / `# Wiki 索引`，正文可空
+- `wiki/log.md` — 标题 `# Wiki Log` / `# Wiki 日志`，正文可空
+
+Wiki 根解析：用户显式路径 &gt; `WIKI_PATH` &gt; `~/.llm-wiki` &gt; 当前目录（已有 `index.md` + `log.md` 且存在 `raw/` 或 `SCHEMA.md`）&gt; `~/wiki`。
+
+若 Query / Lint 找不到 wiki 结构：告知用户「先跑一次 ingest 以初始化 wiki」，不要自动创建。非空且无关目录勿初始化，除非用户批准。
+
+---</pre></section><section><a href="https://github.com/yugasun/llm-wiki-skills/blob/951644a8d36893912321bc34f49feba0e5129577/skills/llm-wiki/SKILL.md?plain=1#L81-L132">skills/llm-wiki/SKILL.md · L81–132 ↗</a><pre>## Ingest
+
+把来源抓进 `raw/`，再编译进知识层。**两步都必须做，无例外。**
+
+### Fetch（raw/）
+
+1. 用环境提供的网页/文件工具取得内容；无法访问则请用户粘贴。
+2. 选择主题目录：先复用已有 `raw/` 子目录；仅在主题确实不同时新建。
+3. 保存为 `raw/&lt;topic&gt;/YYYY-MM-DD-descriptive-slug.md`。
+   - slug 来自标题，kebab-case，最长 60 字符。
+   - 发表日未知 → 文件名可省略日期前缀；元数据 `Published` 仍写，值为 `Unknown`。
+   - 重名则加 `-2`、`-3` 后缀。
+   - 元数据：来源 URL、Collected、Published；若 `SCHEMA.md` 要求，另加 YAML frontmatter 与正文 `sha256`。
+   - 忠实保留原文；清理格式噪声；不改写观点。
+
+   格式见 [references/raw-template.md](references/raw-template.md)。
+   分通道字段与清洗规则见 [references/source-adapters.md](references/source-adapters.md)。
+   可用 `bash &quot;${SKILL_DIR}/scripts/new-raw.sh&quot; &quot;$WIKI&quot; &lt;source-type&gt; &quot;标题&quot;` 生成骨架。
+
+### Compile（知识页）
+
+判断新内容归属：
+
+- **与既有文章同一核心论题** → 合并进该文；把新来源加入 Sources/Raw；更新受影响章节。
+- **新概念** → 在最相关主题（或类型）目录新建文章；文件名用概念名，不用 raw 文件名。
+- **跨多主题** → 放最相关目录；用 See Also / `[[wikilink]]` 互链。
+
+以上可并存：一次来源可「合并一文 + 另建一文」。始终检查事实冲突：矛盾处标注来源；合并时写在该文内；分属两文则两边都注并互链。
+
+文章格式见 [references/article-template.md](references/article-template.md)。要点：
+
+- Sources：作者/机构/出版物 + 日期，分号分隔。
+- Raw：指向 `raw/` 的 markdown 链接（或 frontmatter `sources`），分号分隔。
+- 主题布局下，从 `wiki/&lt;topic&gt;/` 出发的相对路径为 `../../raw/&lt;topic&gt;/&lt;file&gt;.md`。
+
+### Cascade Updates
+
+主文之后检查涟漪：
+
+1. 扫描同主题（或同类型）目录中受影响的文章。
+2. 扫描 `index.md` 中其他主题的相关条目。
+3. 对内容实质受影响的文章全部更新，并刷新其 Updated。
+
+**Archive 页永不级联更新**（时点快照）。未说明变更集时，勿盲改 10+ 页。
+
+### Post-Ingest
+
+更新 `index.md`：为每个触达文章增改条目；新主题节加一行描述。Updated = 知识内容最后实质变更日，不是文件系统 mtime。格式见 [references/index-template.md](references/index-template.md)。
+
+追加 `log.md`：
+
+```text</pre></section>
+<a href="index.html">回到导读图 ↑</a></html>

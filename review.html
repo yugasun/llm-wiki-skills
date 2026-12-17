@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maintain · Wiki</title>
+<style>body{background:#f2f7fa;color:#163044;max-width:800px;margin:5vh auto;padding:0 5vw;font:16px/1.8 system-ui;overflow-wrap:anywhere}
+a,small{color:#007579;text-underline-offset:5px}h1{line-height:1.35}
+article{background:white;padding:22px;border-left:4px solid #11998d;font-size:18px}
+section{margin:32px 0}pre{font:inherit;white-space:pre-wrap}</style>
+<nav><a href="index.html">← Overview</a>　<a href="_sources.html">Evidence</a></nav>
+<h1>Maintain</h1><article><small>Guide · Maintain</small>
+<br>Run lint wiki for broken links. Review open questions weekly and update coverage monthly.</article><h2>Source excerpts</h2><section><a href="https://github.com/yugasun/llm-wiki-skills/blob/951644a8d36893912321bc34f49feba0e5129577/skills/llm-wiki/references/ops-loop.md?plain=1#L3-L11">skills/llm-wiki/references/ops-loop.md · L3–11 ↗</a><pre>## 口令
+
+| 口令 | 行为 | 写文件？ |
+|------|------|----------|
+| `加入 wiki：…` | Ingest：raw + 编译 + index + log | 是 |
+| `关于 X 我知道什么` | Query：只读综合 | 默认否；用户要求归档才写 `queries/` |
+| `lint wiki` | `scripts/lint-wiki.sh` + 启发式 | 是（log；自动修索引时改 index） |
+| `本周回顾` | 冲突 / 开放问题 / 高频未建页 | 是 |
+| `本月回顾` | 工作地图类 synthesis + 覆盖范围 | 是 |</pre></section><section><a href="https://github.com/yugasun/llm-wiki-skills/blob/951644a8d36893912321bc34f49feba0e5129577/skills/llm-wiki/SKILL.md?plain=1#L182-L228">skills/llm-wiki/SKILL.md · L182–228 ↗</a><pre>## Lint
+
+质量检查。两类权限不同。
+
+### Deterministic Checks（自动修复）
+
+优先运行：
+
+```bash
+bash &quot;${SKILL_DIR}/scripts/lint-wiki.sh&quot; &quot;$WIKI&quot;
+```
+
+脚本覆盖索引缺失/断链、知识页 frontmatter 必填字段、wikilink、raw 引用、孤儿页启发式。Agent 仍负责冲突与过期主张等启发式项。
+
+**Index consistency** — 对比 `index.md` 与实际知识页文件（排除 `index.md`、`log.md`、`SCHEMA.md`）：
+
+- 文件存在但不在索引 → 补条目，摘要用 `(no summary)` / `(无摘要)`；Updated 优先用文内元数据，否则用 mtime。
+- 索引指向不存在文件 → 标 `[MISSING]` / `[缺失]`；不擅自删条目。
+
+**Internal links** — 检查知识页正文与 Sources 中的链接 / `[[wikilink]]`（Raw 字段由下一项校验；index/log 由上一项处理）：
+
+- 目标不存在 → 在知识层按同名搜索。
+  - 恰好一个匹配 → 改路径/链接。
+  - 零个或多个 → 报告用户。
+
+**Raw references** — Raw / `sources` 中每个指向 `raw/` 的链接必须存在：
+
+- 不存在 → 在 `raw/` 按同名搜索；唯一匹配则改路径；否则报告。
+
+**See Also** — 在各主题/类型目录内：
+
+- 补上明显缺失的相关文交叉引用。
+- 删除指向已删文件的链接。
+
+### Heuristic Checks（只报告）
+
+- 跨文事实矛盾；来源分歧却缺少冲突标注
+- 被更新来源取代的过期主张
+- 无入链孤儿页
+- 缺少跨主题引用
+- 高频提及却无独立页的概念
+- 归档页所引源文自归档后已 substantively 更新
+- （若使用 frontmatter）`confidence: low` / `contested: true` / 非空 `contradictions`
+
+### Post-Lint
+
+```text</pre></section>
+<a href="index.html">Overview ↑</a></html>

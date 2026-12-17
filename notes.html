@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notes &amp; chats · Wiki</title>
+<style>body{background:#f2f7fa;color:#163044;max-width:800px;margin:5vh auto;padding:0 5vw;font:16px/1.8 system-ui;overflow-wrap:anywhere}
+a,small{color:#007579;text-underline-offset:5px}h1{line-height:1.35}
+article{background:white;padding:22px;border-left:4px solid #11998d;font-size:18px}
+section{margin:32px 0}pre{font:inherit;white-space:pre-wrap}</style>
+<nav><a href="index.html">← Overview</a>　<a href="_sources.html">Evidence</a></nav>
+<h1>Notes &amp; chats</h1><article><small>Guide · Notes &amp; chats</small>
+<br>Capture a thought in the inbox. Ingest it when there is enough context for a page.</article><h2>Source excerpts</h2><section><a href="https://github.com/yugasun/llm-wiki-skills/blob/951644a8d36893912321bc34f49feba0e5129577/skills/llm-wiki/references/source-adapters.md?plain=1#L33-L56">skills/llm-wiki/references/source-adapters.md · L33–56 ↗</a><pre>## 2. 日常随手记 / 对话导出
+
+### Inbox 随手记（`inbox`）
+
+| 项 | 约定 |
+|----|------|
+| 落点 | `raw/inbox/YYYY-MM-DD-slug.md` |
+| 流程 | 暂存 →「加入 wiki」编译 → 移入正式子目录或删除 inbox 副本 |
+| 必填 | `source_type: inbox` |
+| 编译 | 优先合并既有页；达阈值再新建 |
+| 样例 | 用 `scripts/new-raw.sh &lt;wiki&gt; inbox &quot;标题&quot;` 生成 |
+
+### 对话导出（`chat-export`）
+
+| 项 | 约定 |
+|----|------|
+| 落点 | `raw/transcripts/YYYY-MM-DD-slug.md` |
+| 清洗 | 去掉 runtime / system / developer 指令、子 agent JSON、IDE 上下文转储；保留用户意图与可追溯路径 |
+| 追溯 | inventory 中保留原始文件路径与 SHA-256；不必整库复制 assistant 全文 |
+| 必填 | `source_type: chat-export` |
+| 编译 | 主题进 synthesis/entity；覆盖缺口进 `queries/` |
+| 样例 | `raw/transcripts/garden-questions.md` |
+
+---</pre></section>
+<a href="index.html">Overview ↑</a></html>

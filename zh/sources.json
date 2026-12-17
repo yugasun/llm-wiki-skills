@@ -1,0 +1,225 @@
+{
+  "nodes": {
+    "docs": [
+      {
+        "path": "skills/llm-wiki/references/source-adapters.md",
+        "section": "1. 博客 / 文章 / PDF（优先级最高）",
+        "lines": [
+          9,
+          31
+        ],
+        "sha256": "35a8aad6671ce3346760e0287b14da95113d22c13c41af61b03e271f162be5e1"
+      }
+    ],
+    "notes": [
+      {
+        "path": "skills/llm-wiki/references/source-adapters.md",
+        "section": "2. 日常随手记 / 对话导出",
+        "lines": [
+          33,
+          56
+        ],
+        "sha256": "f7502b0212e5872b4959bdce1ad5646d49628d548cc19447b7c3e12ab2723eec"
+      }
+    ],
+    "repos": [
+      {
+        "path": "skills/llm-wiki/references/source-adapters.md",
+        "section": "3. Git / 项目仓库（`git`）",
+        "lines": [
+          58,
+          68
+        ],
+        "sha256": "2ea331dff807879d2a35201c6a702707ff27c78cd167e6f7117720d43eb3d6f6"
+      }
+    ],
+    "raw": [
+      {
+        "path": "skills/llm-wiki/SKILL.md",
+        "section": "Ingest",
+        "lines": [
+          81,
+          132
+        ],
+        "sha256": "db3396b48d19e82a853a1b92b3f67d1cfd51498d59d9cb8430c3cc0d29f00436"
+      }
+    ],
+    "pages": [
+      {
+        "path": "skills/llm-wiki/SKILL.md",
+        "section": "Architecture",
+        "lines": [
+          37,
+          79
+        ],
+        "sha256": "bca8263cbf7fff929c92cf269831615f7b65c7bf2e1e2ad082a39dbb98a9b595"
+      },
+      {
+        "path": "skills/llm-wiki/SKILL.md",
+        "section": "Ingest",
+        "lines": [
+          81,
+          132
+        ],
+        "sha256": "db3396b48d19e82a853a1b92b3f67d1cfd51498d59d9cb8430c3cc0d29f00436"
+      }
+    ],
+    "query": [
+      {
+        "path": "skills/llm-wiki/SKILL.md",
+        "section": "Query",
+        "lines": [
+          146,
+          180
+        ],
+        "sha256": "2749eff0aae9e5fda4c35b7cb6159173f7aa131886f2c62172f8ae5157928470"
+      }
+    ],
+    "visual": [
+      {
+        "path": "skills/llm-wiki/references/visualize.md",
+        "section": "选图",
+        "lines": [
+          5,
+          22
+        ],
+        "sha256": "da6e4363e6716801d39ac129e2c320fc6a6fbacef4ac7ba64ac9d6369519f5d4"
+      },
+      {
+        "path": "skills/llm-wiki/references/visualize.md",
+        "section": "生成与更新",
+        "lines": [
+          45,
+          60
+        ],
+        "sha256": "87df83aad373a30231ca8f940c8be9a6d1af12a3f6ce1f87feb91cd58842df86"
+      }
+    ],
+    "review": [
+      {
+        "path": "skills/llm-wiki/references/ops-loop.md",
+        "section": "口令",
+        "lines": [
+          3,
+          11
+        ],
+        "sha256": "2d0144f8dba33f408a9c23ee08243921ebf565492cefe5b1f99c21ab285cd88e"
+      },
+      {
+        "path": "skills/llm-wiki/SKILL.md",
+        "section": "Lint",
+        "lines": [
+          182,
+          228
+        ],
+        "sha256": "1744c7e1784f0fb86ed7bccac4d787752ec5d72905e164f2719907139b783d57"
+      }
+    ]
+  },
+  "edges": {
+    "docs-raw": {
+      "kind": "正文",
+      "from": "docs",
+      "to": "raw",
+      "source": {
+        "path": "skills/llm-wiki/references/source-adapters.md",
+        "section": "1. 博客 / 文章 / PDF（优先级最高）",
+        "lines": [
+          9,
+          31
+        ],
+        "sha256": "35a8aad6671ce3346760e0287b14da95113d22c13c41af61b03e271f162be5e1"
+      }
+    },
+    "notes-raw": {
+      "kind": "摘录",
+      "from": "notes",
+      "to": "raw",
+      "source": {
+        "path": "skills/llm-wiki/references/source-adapters.md",
+        "section": "2. 日常随手记 / 对话导出",
+        "lines": [
+          33,
+          56
+        ],
+        "sha256": "f7502b0212e5872b4959bdce1ad5646d49628d548cc19447b7c3e12ab2723eec"
+      }
+    },
+    "repos-raw": {
+      "kind": "变更",
+      "from": "repos",
+      "to": "raw",
+      "source": {
+        "path": "skills/llm-wiki/references/source-adapters.md",
+        "section": "3. Git / 项目仓库（`git`）",
+        "lines": [
+          58,
+          68
+        ],
+        "sha256": "2ea331dff807879d2a35201c6a702707ff27c78cd167e6f7117720d43eb3d6f6"
+      }
+    },
+    "raw-pages": {
+      "kind": "来源依据",
+      "from": "raw",
+      "to": "pages",
+      "source": {
+        "path": "skills/llm-wiki/SKILL.md",
+        "section": "Ingest",
+        "lines": [
+          81,
+          132
+        ],
+        "sha256": "db3396b48d19e82a853a1b92b3f67d1cfd51498d59d9cb8430c3cc0d29f00436"
+      }
+    },
+    "pages-query": {
+      "kind": "引用段落",
+      "from": "pages",
+      "to": "query",
+      "source": {
+        "path": "skills/llm-wiki/SKILL.md",
+        "section": "Query",
+        "lines": [
+          146,
+          180
+        ],
+        "sha256": "2749eff0aae9e5fda4c35b7cb6159173f7aa131886f2c62172f8ae5157928470"
+      }
+    },
+    "pages-visual": {
+      "kind": "知识关系",
+      "from": "pages",
+      "to": "visual",
+      "source": {
+        "path": "skills/llm-wiki/references/visualize.md",
+        "section": "选图",
+        "lines": [
+          5,
+          22
+        ],
+        "sha256": "da6e4363e6716801d39ac129e2c320fc6a6fbacef4ac7ba64ac9d6369519f5d4"
+      }
+    },
+    "pages-review": {
+      "kind": "链接",
+      "from": "pages",
+      "to": "review",
+      "source": {
+        "path": "skills/llm-wiki/references/ops-loop.md",
+        "section": "口令",
+        "lines": [
+          3,
+          11
+        ],
+        "sha256": "2d0144f8dba33f408a9c23ee08243921ebf565492cefe5b1f99c21ab285cd88e"
+      }
+    }
+  },
+  "kind": "dataflow",
+  "renderer": "archify@3.3.5",
+  "ir_sha256": "65611ad425e03f363ead5b65e0e24e0911e25e710c0cd6bc84ef8d2efe7ff8e0",
+  "topic_sha256": "646ae2ac7f2fd8b68f27015b2059a867743fec7830f671ac5c38f8c4b18a6d47",
+  "html_sha256": "9440a7b6f48f34c12eefb58b4dcd91086c9a8bc9d56c408a4893ba48535039d6",
+  "hash": "SHA-256, UTF-8, LF, no final newline, lines 1-based inclusive"
+}

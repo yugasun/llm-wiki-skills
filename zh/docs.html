@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文章与 PDF · Wiki</title>
+<style>body{background:#f2f7fa;color:#163044;max-width:800px;margin:5vh auto;padding:0 5vw;font:16px/1.8 system-ui;overflow-wrap:anywhere}
+a,small{color:#007579;text-underline-offset:5px}h1{line-height:1.35}
+article{background:white;padding:22px;border-left:4px solid #11998d;font-size:18px}
+section{margin:32px 0}pre{font:inherit;white-space:pre-wrap}</style>
+<nav><a href="index.html">← 返回主图</a>　<a href="_sources.html">来源与关系</a></nav>
+<h1>文章与 PDF</h1><article><small>导读 · 文章与 PDF</small>
+<br>网页保留来源网址，PDF 保留页码与章节，方便回查。</article><h2>原文摘录</h2><section><a href="https://github.com/yugasun/llm-wiki-skills/blob/951644a8d36893912321bc34f49feba0e5129577/skills/llm-wiki/references/source-adapters.md?plain=1#L9-L31">skills/llm-wiki/references/source-adapters.md · L9–31 ↗</a><pre>## 1. 博客 / 文章 / PDF（优先级最高）
+
+### 博客 / 网页文章（`blog` / `article`）
+
+| 项 | 约定 |
+|----|------|
+| 落点 | `raw/articles/YYYY-MM-DD-slug.md` |
+| 抓取 | URL → 正文 Markdown；系列文先建 inventory note，再逐篇摄取 |
+| 必填 | `source_url`、`ingested`、`source_type: blog`（或 `article`） |
+| 编译 | 新概念 → `concepts/` 或并入既有 synthesis；系列 → 一张 synthesis 地图 + 必要时 entity |
+| 样例 | `raw/articles/gardening-*.md` → `synthesis/balcony-garden.md` |
+
+### PDF（`pdf`）
+
+| 项 | 约定 |
+|----|------|
+| 落点 | 文本：`raw/notes/YYYY-MM-DD-slug.md`；二进制：`raw/assets/&lt;同名&gt;.pdf` |
+| 抓取 | 提取可读文本；保留页码/章节标题；不改写观点 |
+| 必填 | `source_type: pdf`；正文注明资产相对路径 |
+| 编译 | 并入相关 synthesis / entity；决策点可进 `comparisons/` |
+| 样例 | `raw/notes/planting-calendar.md` |
+
+---</pre></section>
+<a href="index.html">回到导读图 ↑</a></html>
